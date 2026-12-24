@@ -1,0 +1,110 @@
+<!doctype html><meta charset="utf-8">
+<title>Teaching Prim's algorithm | CENG383</title><style>
+@page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;color:#182f43;font:11pt/1.48 Arial;background:#e8edf2}
+article{background:white;width:210mm;min-height:296mm;padding:16mm 19mm 22mm;margin:auto;position:relative;break-before:page}
+article:first-child{break-before:auto}header,footer{font:bold 9pt Arial;letter-spacing:1px;color:#08665e}
+header{border-bottom:3px solid;padding-bottom:10px}span{float:right}
+footer{position:absolute;bottom:11mm;left:19mm;right:19mm;border-top:1px solid;padding-top:8px}
+h1{font-size:21pt;line-height:1.13;margin:19px 0}h2{font-size:13pt;color:#08665e;margin:18px 0 7px}
+p{margin:0 0 12px}pre{border-left:3px solid #08665e;background:#eef6f5;padding:10px;font:9pt/1.27 Consolas,monospace;white-space:pre-wrap}
+@media print{body{background:white;print-color-adjust:exact}}
+</style><article><header>CENG383 &nbsp; / &nbsp; ALGORITHMS <span>WORKING DRAFT</span></header>
+    <h1>1. Team and roles</h1><p>Sude Akat is responsible for the graph representation, the priority queue, Prim's algorithm, the terminal runner, automated checks and the step recorder. She also prepares the programming lesson and the technical sections of this report.</p><p>Ceren is responsible for the browser interface and the learner's path through the six stages. Integration depends on a shared contract for recording steps and responding to learner choices.</p><h1>2. The learner's path</h1><h2>Teaching plan</h2><p>1. Graphs. Start with a road map. Ask the learner to identify a city and a road before introducing the terms vertex and edge.</p><p>2. Weights and spanning trees. Give each road a cost. Ask which road can be removed from a cycle without disconnecting the map. A spanning tree connects all n cities with n - 1 roads and no cycle.</p><p>3. Minimum spanning trees. Ask the learner to build a cheap network on T1. Compare the sum with the result computed by Prim. Different trees can have the same minimum cost.</p><p>4. Prim's rule. Starting at 0 on T1, take road 0-2 for 3. Looking only at city 2 suggests paying 5 for 2-1. The whole tree offers 0-1 for 4. Ask which road Prim takes and why.</p><p>Draft status. The interface and screenshots for stages 1 to 4 are pending.</p><footer>Teaching Prim's algorithm <span>1 / 10</span></footer></article><article><header>CENG383 &nbsp; / &nbsp; ALGORITHMS <span>WORKING DRAFT</span></header>
+    <h1>2. The learner's path (continued)</h1><h2>5. Choosing the next city</h2><p>T1 has seven cities and eleven roads. Its first two choices expose the difference between extending the latest road and looking at the entire tree. Later, city 4 offers a second challenge. After city 2 joins, the best known road to 4 costs 7. Once city 3 joins, that price drops to 2.</p><p>At a choice frame, a valid answer is any outside city whose finite key equals the minimum. An incorrect answer leaves the frame unchanged. The feedback distinguishes an included city, an unreachable city and a more expensive road. T7 offers a second exercise in which several answers are equally cheap.</p><h2>6. From a road to a queue entry</h2><p>A ticket stores a cost and a city number. The heap keeps a ticket with minimum cost at the top. When a road gets cheaper, the program pushes another ticket. The previous ticket remains until it reaches the top.</p><p>On T1, city 4 joins for 2. When the old ticket for 7 appears, the total stays at 15. The learner can compare this step with the guard immediately after the queue pop.</p><h2>Quiz and feedback</h2><p>The four questions check priority order, an obsolete ticket, an improved key and a disconnected graph. The correct actions are to choose C at cost 3 over B at 8, skip the ticket for an included city, push the improved cost of 2, and start a new tree when no crossing road remains.</p><p>Draft status. Add screenshots for stages 5 and 6 and verify the wording against the course slides.</p><footer>Teaching Prim's algorithm <span>2 / 10</span></footer></article><article><header>CENG383 &nbsp; / &nbsp; ALGORITHMS <span>WORKING DRAFT</span></header>
+    <h1>3. Design decisions</h1><h2>One implementation for two modes</h2><p>The ES module core.mjs has no dependency on a browser or on Node file APIs. The terminal entry point prim.mjs parses the course input and prints a single result line. The lesson module imports the same Prim function. Neither mode requires a third-party graph library.</p><h2>Recording a decision</h2><p>The optional recorder observes six events. Root creates a component. Choose shows the decision before a valid removal. Add marks the city as included. Update replaces a cheaper connection's key and parent. Stale records a discarded ticket. Done reports the final forest.</p><p>Each snapshot contains the included cities, selected roads, crossing roads, current keys, parent edge IDs and a sorted copy of the queue. The queue view includes obsolete tickets. A crossing road need not be the cheapest road for its outside endpoint. During individual updates, keys reflect only the roads scanned so far.</p><h2>Moving through the lesson</h2><p>Back and Next change the current frame. If the learner goes back and chooses a different tied city, the recorder replays the saved choices and rebuilds the remaining steps. This costs more than a single heap operation but keeps the selected path consistent on small examples.</p><p>The code panel can read the source of prim directly. Each frame supplies a one-based line range. This design assumes unminified source. A source change can affect these ranges, so the playback tests check range bounds and root highlighting.</p><h2>Limits</h2><p>The terminal runner never stores snapshots. Recording a full history of arrays and sorted queues for a large input would dominate memory use. T9 and T10 therefore exercise the terminal path. Browser integration and accessibility checks remain open.</p><footer>Teaching Prim's algorithm <span>3 / 10</span></footer></article><article><header>CENG383 &nbsp; / &nbsp; ALGORITHMS <span>WORKING DRAFT</span></header>
+    <h1>4. The Prim core</h1><p>Each undirected road has a unique ID and appears in both endpoint adjacency lists.
+For each outside vertex v, key[v] is the cheapest crossing edge cost found so far.
+parentEdge[v] stores that edge's ID, so parallel roads remain distinguishable.
+inTree marks vertices already reached. Initially all keys are infinite except the
+chosen root, whose zero ticket starts the component without purchasing an edge.</p><p>After scanning a new vertex, each outside key is the minimum over all roads to
+the visited set, since only roads from the new vertex can improve the previous
+minimum. A binary min-heap returns the cheapest ticket. Every improvement inserts
+a new ticket. The pop check discards tickets for included vertices and outdated
+costs. Thus the next valid ticket selects a cheapest crossing edge.</p><p>To see why this works, take a minimum tree containing the roads selected so far.
+If the new road is absent, adding it forms a cycle. Another edge on the cycle
+crosses the same cut and cannot be cheaper. Replacing that edge keeps the tree
+optimal and preserves the earlier choices. When no ticket remains, no road leads
+outside the component. Restarting at an unseen vertex gives a minimum forest.</p><p>Each edge is scanned twice and causes at most one improvement. The CLI takes
+O(n + m log(m + 2)) time and O(n + m) memory. Root tickets are processed in
+otherwise empty queues. The optional recorder copies arrays, collects crossing
+edges and sorts queue snapshots for small examples. Back revisits stored frames.
+Choosing a tied minimum replays the recorded choices and replaces subsequent frames.
+The CLI never creates frames.</p><footer>Teaching Prim's algorithm <span>4 / 10</span></footer></article><article><header>CENG383 &nbsp; / &nbsp; ALGORITHMS <span>WORKING DRAFT</span></header>
+    <h1>4. Prim implementation</h1><pre>function prim(graph, start = 0, record) {
+  const n = graph.adj.length;
+  if (!Number.isInteger(start) || !graph.adj[start]) throw Error("Invalid start");
+  const key = Array(n).fill(Infinity);
+  const inTree = Array(n).fill(false);
+  const parentEdge = Array(n).fill(null);
+  const queue = new MinPriorityQueue();
+  const tree = [];
+  let weight = 0, components = 0;
+  const state = { key, inTree, parentEdge, queue, tree };
+
+  for (let offset = 0; offset &lt; n; offset++) {
+    const root = (start + offset) % n;
+    if (inTree[root]) continue;
+    components++;
+    key[root] = 0;
+    queue.push(0, root);
+    record?.("root", state, weight, root);
+
+    while (queue.items.length) {
+      const top = queue.items[0];
+      let preferred;
+      if (record &amp;&amp; !inTree[top.vertex] &amp;&amp; top.key === key[top.vertex])
+        preferred = record("choose", state, weight, top.vertex);
+      const { key: cost, vertex: u } = queue.pop(preferred);
+      if (inTree[u] || cost !== key[u]) {
+        record?.("stale", state, weight, u, cost);
+        continue;
+      }
+      inTree[u] = true;
+      if (parentEdge[u] !== null) {
+        tree.push(parentEdge[u]);
+        weight += cost;
+      }
+      record?.("add", state, weight, u);
+      for (const { id, v, w } of graph.adj[u]) {
+        if (!inTree[v] &amp;&amp; w &lt; key[v]) {
+          key[v] = w;
+          parentEdge[v] = id;
+          queue.push(w, v);
+          record?.("update", state, weight, v);
+        }
+      }
+    }
+  }
+  record?.("done", state, weight);
+  return { weight, edges: tree.length, connected: components === 1, tree, components };
+}</pre><footer>Teaching Prim's algorithm <span>5 / 10</span></footer></article><article><header>CENG383 &nbsp; / &nbsp; ALGORITHMS <span>WORKING DRAFT</span></header>
+    <h1>5. Testing</h1><p>The CLI runner checks the exact output against Appendix A and verifies the generated
+edge counts. The last measured T10 run took 204.3 ms including Node startup and input
+parsing, excluding generation (Windows, Node v26.15.1). Timings vary by machine.</p><pre>T1 weight 24 edges 6 connected yes
+T2 weight 17 edges 4 connected yes
+T3 weight 55 edges 9 connected yes
+T4 weight 15 edges 4 connected yes
+T5 weight 0 edges 0 connected yes
+T6 weight 12 edges 4 connected no
+T7 weight 3 edges 3 connected yes
+T8 weight -3 edges 3 connected yes
+T9 weight 6995 edges 999 connected yes
+T10 weight 26733205 edges 99999 connected yes
+T11 weight 6 edges 2 connected no
+T12 weight 1 edges 2 connected yes</pre><p>T11 isolates the starting vertex and the last vertex. The middle component costs
+2 + 4 = 6. This catches implementations that stop when the first queue empties.
+T12 includes a negative self-loop and parallel roads. The loop cannot connect
+cities. The cheaper parallel road and the final link cost −2 + 3 = 1.</p><p>Playback tests compare all possible starting vertices on the ten small inputs,
+check stale tickets, reject invalid choices, and revisit a tie after Back.</p><h2>Teaching checks</h2><p>The T1 trace confirms that city 4 receives keys 7 and 2 in order. The three stale pops for cities 4, 5 and 6 leave totals of 15, 24 and 24. The quiz tests check every option and reject an invalid index. These checks cover implementation behaviour. A lecture-note review is still pending.</p><p>Run node tests/run.mjs and node tests/lesson.mjs from the repository root.</p><footer>Teaching Prim's algorithm <span>6 / 10</span></footer></article><article><header>CENG383 &nbsp; / &nbsp; ALGORITHMS <span>WORKING DRAFT</span></header>
+    <h1>6. Learner testing</h1><h2>Protocol for two first-time learners</h2><p>Recruit two people unfamiliar with MSTs. Record anonymous identifiers and prior knowledge. Ask each person to complete the six stages independently. Observe their first incorrect choice on T1 and ask them to explain the difference between the two tickets for city 4.</p><p>Record the first attempt on each of the four Stage 6 questions. Ask what the learner would do if no road reached a remaining city. Record any help given separately from the answer.</p><h2>Learner A</h2><p>Prior experience, observed difficulty, first-attempt score out of four, explanation and suggested change are pending.</p><h2>Learner B</h2><p>Prior experience, observed difficulty, first-attempt score out of four, explanation and suggested change are pending.</p><h2>Follow-up</h2><p>After each session document the change made, the observation that motivated it and how it was checked. No learner observations or scores have been supplied.</p><footer>Teaching Prim's algorithm <span>7 / 10</span></footer></article><article><header>CENG383 &nbsp; / &nbsp; ALGORITHMS <span>WORKING DRAFT</span></header>
+    <h1>7. Working with AI</h1><h2>Scope and evidence</h2><p>OpenAI Codex (GPT-6) generated the initial JavaScript implementation, tests, lesson text and report draft. The first request supplied the assignment and the division of work. Follow-up requests asked for measured results and clarified the scope. The prompt log in docs/log.md records the original wording and distinguishes automated checks from pending human review.</p><h2>Reviewing generated work</h2><p>The course handout provides independent expected outputs for T1 through T10. The runner checks all three fields and the generated edge counts. T11 and T12 add hand-calculable cases for isolated vertices, parallel roads and a negative loop. A matching total alone cannot establish that a learner saw the right step. Playback tests cover that gap.</p><h2>Evidence still needed</h2><p>Attach the full session export or link, Ceren's prompt entries and each member's review decisions. Select three strong and three weak prompts from the complete team log and explain the effect of each. Estimate the AI contribution after reviewing the final code and teaching text.</p><footer>Teaching Prim's algorithm <span>8 / 10</span></footer></article><article><header>CENG383 &nbsp; / &nbsp; ALGORITHMS <span>WORKING DRAFT</span></header>
+    <h1>7. Working with AI (continued)</h1><h2>AI mistake 1 — incomplete event coverage in the test</h2><p>Codex started collecting T1 events after advancing to the second choice.
+The original assertion in tests/lesson.mjs failed with 5 !== 6 because root had already passed.
+Codex rewound the lesson to root before collecting and checked the exact set of six event names.
+Running node tests/lesson.mjs then printed "Lesson tests passed". See the session for the original failure.</p><h2>AI mistake 2 — root highlighting</h2><p>On T1 the original add frame showed lines 30–33 for vertex 0, including the weight update.
+Its parent edge is null, so execution skips that update. Codex shortened the range for
+component roots and added a test that checks the highlighted source for every T1 addition.</p><h2>AI mistake 3 — tie replay</h2><p>After choosing 3 on T7 and going Back, Codex observed “1 !== 3” in the new regression test.
+The recorder had stored the heap's default vertex even when replaying a learner choice.
+It now stores the chosen vertex when available. The test goes back, verifies 3, picks 2
+instead and finishes at weight 3. Both fixes passed node tests/lesson.mjs.</p><footer>Teaching Prim's algorithm <span>9 / 10</span></footer></article><article><header>CENG383 &nbsp; / &nbsp; ALGORITHMS <span>WORKING DRAFT</span></header>
+    <h1>8. Reflection</h1><h2>Sude Akat</h2><p>Personal text pending. Describe one step of Prim that changed your understanding, a specific AI output you checked yourself and what you would do differently next time.</p><h2>Ceren</h2><p>Personal text pending. Describe a design choice, how a learner responded to it and one AI suggestion you accepted or revised.</p><p>Each member should replace these prompts with half a page in their own words.</p><footer>Teaching Prim's algorithm <span>10 / 10</span></footer></article>

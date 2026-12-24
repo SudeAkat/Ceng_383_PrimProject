@@ -37,7 +37,9 @@ Highlight the inclusive 1-based lines range in code. At choose, call
 The first choice in each component is its assigned root. A valid choice advances to add.
 At done, show the total weight. Treat graph and frames as read-only and recreate the lesson
 after edits. Use small graphs for playback. Use prim(graph, start) for large inputs.
-Stage 6 sections pair event names with explanations. Quiz answer indices start at zero.
+Stage 6 sections pair event names with explanations. Import `checkQuiz` from lesson.mjs
+and call `checkQuiz(questionIndex, optionIndex)` for zero-based indices. Display the
+returned `message` and use `ok` to indicate correctness.
 
 ## Credits
 

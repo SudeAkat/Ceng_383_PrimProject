@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { parseGraph, prim } from "../core.mjs";
-import { createLesson, code } from "../lesson.mjs";
+import { createLesson, code, checkQuiz, stage6 } from "../lesson.mjs";
 
 const graph = i => parseGraph(readFileSync(new URL("T" + i + ".txt", import.meta.url), "utf8"));
 function advance(l, event) {
@@ -19,6 +19,7 @@ assert.equal(l.choose(0).ok, false);
 assert.equal(l.choose(3).ok, true);
 assert.equal(l.current.vertex, 3);
 l.back();
+assert.equal(l.current.vertex, 3, "Back should show the chosen tie");
 assert.equal(l.choose(2).ok, true);
 assert.equal(l.current.vertex, 2);
 assert.equal(advance(l, "done").weight, 3);
@@ -48,4 +49,24 @@ for (const i of [1,2,3,4,5,6,7,8,11,12]) {
   for (let start = 0; start < g.adj.length; start++)
     assert.equal(advance(createLesson(g, start), "done").weight, prim(g).weight);
 }
+const trace = createLesson(graph(1));
+const changes = [];
+const skipped = [];
+while (trace.current.event !== "done") {
+  const s = trace.current;
+  const [a,b] = s.lines;
+  if (s.event === "add")
+    assert.equal(code.slice(a-1,b).join(" ").includes("weight +="), s.parentEdge[s.vertex] !== null);
+  if (s.event === "update" && s.vertex === 4) changes.push(s.key[4]);
+  if (s.event === "stale") skipped.push([s.vertex, s.cost, s.weight]);
+  trace.next();
+}
+assert.deepEqual(changes, [7,2]);
+assert.deepEqual(skipped, [[4,7,15],[5,9,24],[6,10,24]]);
+assert.equal(stage6.quiz.length, 4);
+for (const [index, answer] of [1,0,1,0].entries()) {
+  for (const choice of stage6.quiz[index].options.keys())
+    assert.equal(checkQuiz(index, choice).ok, choice === answer);
+}
+assert.throws(() => checkQuiz(0, -1), RangeError);
 console.log("Lesson tests passed");
