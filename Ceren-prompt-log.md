@@ -204,3 +204,15 @@ Added during the log review using the visible conversation. These entries supple
 | Before 3 | şimdi ne yapmam gerek ne kaldı | Reviewed completed and pending tasks, including final integration and learner testing. |
 | Before 3 | burada verdiklerin henüz daha yapılmadı  değil mi | Clarified the status of the selected independent tasks before the redesign. |
 | After 6 | şu ana kadar yaptığım uyguladığım kısaac yaptığım her şeyi prompt log dosyama ekledin dimi | Compared the local log against the conversation and Git history. Added this supporting record. |
+
+## 15. Updating the integrated report · 24 December 2026 · Ceren · OpenAI Codex (GPT-6)
+
+Prompt (exact text) — o zaman  sudenin görevlerini biliyosun benim görevlerimi biliyosun görevleri detaylandırarak raporumuza ekle  demo videosu istemiyor hoca onu derste söyledi zaten ikimize de kişisel değerlendirme ekle gerçek kullanıcı sonuçalrı da ekle  sohbet kayıtlarını ayrı dosya olarak yükleyeceğiz zaten 
+
+**Report revision.** Codex compared the contribution list in README.md with both prompt logs, corrected the lesson descriptions and drafted two reflection notes from recorded decisions for the authors to revise personally. Ceren clarified that the instructor waived the video in class and that conversation archives would be submitted separately. The learner form had no recorded participant results, so the report leaves those results open. Codex regenerated the HTML and PDF and confirmed ten main pages and six screenshots on two appendix pages. This later revision falls outside the earlier 22-exchange conversation export.
+
+## 16. Learner results · 24 December 2026 · Ceren · OpenAI Codex (GPT-6)
+
+Prompt (exact text) — gerçek kullanıcı testleri bu
+
+Ceren provided two screenshots. Codex recorded the participant results from the first image in docs/learner-testing.md and section 6 of the report. The illustrative times and example answers were excluded from the evidence. Codex checked that each row totals 11 and verified the percentages and rounded grades on page 7 of the regenerated PDF. Suggested changes are documented separately from verified implementation.

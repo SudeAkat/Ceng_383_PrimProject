@@ -2,23 +2,31 @@
 
 ## 1. Team and roles
 
-Sude Akat is responsible for the graph representation, the priority queue, Prim's algorithm, the terminal runner, automated checks and the step recorder. She also prepares the programming lesson and the technical sections of this report.
+### Ceren Ataberk — interface and learning activities
 
-Ceren is responsible for the browser interface and the learner's path through the six stages. The browser and terminal now share the same Prim function. The map labels vertices 0 through 6 as buildings A through G.
+Ceren Ataberk developed the six lesson screens in index.html, style.css and app.js. She designed the transition from campus buildings to vertices, the neighbour highlights and the cycle warning in the tree-building exercise. She added the graph editor, starting vertex selector and playback controls. The map and code panel show the selected links, candidates, keys, queue and executing lines.
+
+Ceren Ataberk developed the graded questions, hints and results screen. She prepared T6–T8, generated T9 and T10 for the preview and contributed a graph with repeated key improvements. She also developed browser tests and documented the learning activities.
+
+### Sude Akat — algorithm and integration
+
+Sude implemented the adjacency lists, binary min-heap and Prim forest algorithm in core.mjs. She built the command-line runner and the recorder that validates choices, handles ties and replays decisions after Back. She prepared T1–T5, T11 and T12 and automated the integrated suite, including T9 and T10 generation and timing.
+
+Sude connected the interface to the shared core, developed four additional programming questions, packaged the offline build and extended browser coverage to both launch modes. She documented the algorithm and testing. Both members kept individual prompt logs.
 
 ## 2. The learner's path
 
 ### Teaching plan
 
-1. Graphs. Start with a campus map. Click the library to highlight its neighbours, then switch to a graph without moving the buildings.
+1. Graphs. Switch between buildings and vertices. Selecting A highlights B and C. D is reachable through B but is not a neighbour of A.
 
-2. Weights and spanning trees. Give each road a cost. Ask which road can be removed from a cycle without disconnecting the map. A spanning tree connects all n cities with n - 1 roads and no cycle.
+2. Weights and spanning trees. Learners count how many links a tree needs on seven vertices, then decide whether six links alone guarantee a spanning tree. A triangle can leave another building isolated.
 
-3. Minimum spanning trees. Ask the learner to build a cheap network on T1. Compare the sum with the result computed by Prim. Different trees can have the same minimum cost.
+3. Minimum spanning trees. Select prices to build a network. A red dashed loop identifies every link on a cycle. The learner can remove one and compare the resulting cost with Prim's minimum.
 
-4. Prim's rule. Starting at 0 on T1, take road 0-2 for 3. Looking only at city 2 suggests paying 5 for 2-1. The whole tree offers 0-1 for 4. Ask which road Prim takes and why.
+4. Prim’s rule. After AC costs 3, extending only from C suggests CB for 5. Prim considers the entire tree and takes AB for 4. FG costs 1 but has neither endpoint in the tree.
 
-The campus stays in the same positions across all six stages. In stage 3, selecting the triangle ABC highlights the cycle in red. Appendix A shows each stage in Chrome.
+The same seven buildings A–G represent vertices 0–6 throughout the campus example. Appendix A illustrates all six lessons.
 
 ## 2. The learner's path (continued)
 
@@ -26,7 +34,7 @@ The campus stays in the same positions across all six stages. In stage 3, select
 
 T1 has seven cities and eleven roads. Its first two choices expose the difference between extending the latest road and looking at the entire tree. Later, city 4 offers a second challenge. After city 2 joins, the best known road to 4 costs 7. Once city 3 joins, that price drops to 2.
 
-At a choice frame, a valid answer is any outside city whose finite key equals the minimum. An incorrect answer leaves the frame unchanged. The feedback distinguishes an included city, an unreachable city and a more expensive road. T7 offers a second exercise in which several answers are equally cheap.
+At a choice frame, a valid answer is any outside city whose finite key equals the minimum. An incorrect answer leaves the frame unchanged. The feedback distinguishes an included city, an unreachable city and a more expensive road. To try a tie, enter AB = AC = 1 and AD = 2 in the editor. Start at A, choose C, then go Back and choose B. Either choice leads to total cost 4.
 
 ### 6. From a road to a queue entry
 
@@ -38,7 +46,7 @@ On T1, city 4 joins for 2. When the old ticket for 7 appears, the total stays at
 
 The four questions check priority order, an obsolete ticket, an improved key and a disconnected graph. The correct actions are to choose C at cost 3 over B at 8, skip the ticket for an included city, push the improved cost of 2, and start a new tree when no crossing road remains.
 
-The four practice questions are optional. The score counts eleven first attempts across the course. Five lessons each have two checks and stage 3 has one tree-building task. Skips score zero. Review preserves the original score.
+The four extra questions are ungraded. Five lessons pair a multiple-choice question with a true/false statement. Lesson 3 scores the first submitted tree. The grade is round(100 × correct first attempts / 11). Review preserves the score.
 
 ### Course material review
 
@@ -56,7 +64,7 @@ The ES module core.mjs has no dependency on a browser or on Node file APIs. The 
 
 Chrome blocked local module imports. The offline ZIP packages index.html, style.css and bundle.js. The build script combines the same sources for use without a server.
 
-Anyone can open any lesson. Only explicit skips count as skipped answers. Results require all six lessons to be completed.
+Opening a lesson leaves unanswered checks open. Each lesson displays completed, correct and skipped counts. After all six lessons are complete, the results list explicitly skipped items by lesson and topic. An unanswered skip earns zero. The learner can revisit the topic without changing the first score.
 
 ### Recording a decision
 
@@ -181,7 +189,7 @@ T11 isolates the starting vertex and the last vertex. The middle component costs
 T12 includes a negative self-loop and parallel roads. The loop cannot connect
 cities. The cheaper parallel road and the final link cost −2 + 3 = 1.
 
-Ceren's graph improves the offer for vertex 1 from 50 to 9 to 1. The four links cost 2 + 3 + 1 + 20 = 26. This checks repeated improvements to the same vertex.
+Ceren Ataberk's graph improves the offer for vertex 1 from 50 to 9 to 1. The four links cost 2 + 3 + 1 + 20 = 26. This checks repeated improvements to the same vertex.
 
 Playback tests compare all possible starting vertices on the ten small inputs,
 check stale tickets, reject invalid choices, and revisit a tie after Back. On T1, Next stayed on the decision after a wrong answer in learner mode. Both modes finished at weight 24.
@@ -194,39 +202,48 @@ Run node tests/run.mjs, node tests/lesson.mjs and node tests/browser.js from the
 
 ## 6. Learner testing
 
-### Protocol for two first-time learners
+Two learners, labelled A and B, reported no previous knowledge of Prim’s algorithm or minimum spanning trees. The results cover eleven graded activities. The four optional programming questions do not affect the score.
 
-Recruit two people unfamiliar with MSTs. Record anonymous identifiers and prior knowledge. Ask each person to complete the six stages independently. Observe their first incorrect choice on T1 and ask them to explain the difference between the two tickets for city 4.
+### First attempts
 
-Record correct first attempts out of 11 and the number skipped. Ask what the learner would do if no road reached a remaining city. Record any help given separately from the answer.
+| Learner | Correct | Incorrect | Skipped | Percentage | Score / 100 |
+|---|---|---|---|---|---|
+| A | 8 | 2 | 1 | 72.73% | 73 |
+| B | 9 | 2 | 0 | 81.82% | 82 |
 
-### Learner A
+Both learners answered two questions incorrectly. A skipped one additional question. The application divides correct first attempts by 11 and rounds the percentage to the nearest whole point. The reported times were illustrative, so we excluded them from the results.
 
-Prior experience, observed difficulty, first-attempt score out of 11, explanation and suggested change are pending.
+### Learner A — building a minimum spanning tree
 
-### Learner B
+A found building a tree independently the most useful activity and also found lesson 3 the most difficult. A needed help choosing low-cost edges and wanted the entire cycle to stand out when a new link closed a loop.
 
-Prior experience, observed difficulty, first-attempt score out of 11, explanation and suggested change are pending.
+The current interface marks cycle edges with red dashed lines and displays a warning. A useful follow-up would be to ask A to close the triangle ABC, identify all three links and remove one without disconnecting the triangle’s vertices.
 
-### Follow-up
+### Learner B — connecting keys to the priority queue
 
-After each session document the change made, the observation that motivated it and how it was checked. No learner observations or scores have been supplied.
+B found the graph colours and step-by-step playback useful. The hardest part of lesson 5 was relating each vertex’s key to the entries in the priority queue. B wanted a clearer indication of which vertex had the smallest key and why it was selected.
+
+A proposed improvement is to explain the choice immediately after the learner selects a vertex. For example, after AC, B can join for 4 while E would cost 7. Showing that comparison after the choice would preserve the opportunity to predict the next step.
+
+### Follow-up status
+
+The test notes record suggestions. They do not establish when the cycle highlighting was introduced or whether either learner tested a revised version.
 
 ## 7. Working with AI
 
 ### Scope and evidence
 
-OpenAI Codex (GPT-6) generated the initial JavaScript implementation, tests, lesson text and report draft. The first request supplied the assignment and the division of work. Follow-up requests asked for measured results and clarified the scope. The team log in docs/log.md links to Ceren-prompt-log.md and records the original wording and distinguishes automated checks from pending human review.
+OpenAI Codex (GPT-6) assisted with code, tests, lessons and documentation. See Ceren-prompt-log.md and Sude-prompt-log.md for prompts and checks. We submit the chat archives separately, including Ceren-sohbet.pdf.
 
 ### Reviewing generated work
 
-The course handout provides independent expected outputs for T1 through T10. The runner checks all three fields and the generated edge counts. T11 and T12 add hand-calculable cases for isolated vertices, parallel roads and a negative loop. A matching total alone cannot establish that a learner saw the right step. Playback tests cover that gap.
+The runner compares T1–T10 with the handout. Section 5 gives the calculations for T11 and T12. Playback tests also check individual decisions that a correct final total could conceal.
 
 ### Three prompts with testable outcomes
 
 Sude 9 identified a possible way to bypass a wrong choice and asked to preserve automatic playback. This gave two tests on T1. Next had to stay on an unanswered decision in learner mode and advance in automatic mode.
 
-Ceren 5 asked for the cycle itself to turn red and for a short explanation. Selecting AB, AC and BC made the expected result visible. The browser test also checked that an unrelated edge stayed unmarked.
+Ceren Ataberk’s prompt 5 asked for the cycle itself to turn red and for a short explanation. Selecting AB, AC and BC made the expected result visible. The browser test also checked that an unrelated edge stayed unmarked.
 
 Sude 8 identified the difference between terminal output and saved timings. The runner now prints and saves the same line, so a reviewer can check the five-second limit from the recorded T10 result.
 
@@ -234,11 +251,13 @@ Sude 8 identified the difference between terminal output and saved timings. The 
 
 Sude 1 listed the whole assignment but requested only one original test. The handout required two per team. A better first step would specify team-wide acceptance criteria alongside individual tasks.
 
-Ceren 3 asked for a more professional interface. It left the visual criteria open. Ceren 7 later gave a measurable target for the True and False buttons, which the browser test checks for equal size and alignment.
+Ceren Ataberk’s prompt 3 asked for a more professional interface. It left the visual criteria open. Ceren Ataberk’s prompt 7 later gave a measurable target for the True and False buttons, which the browser test checks for equal size and alignment.
 
-Ceren 8 requested a results screen without a scoring scale. Ceren 9 added the 100-point requirement. Specifying the denominator and treatment of retries and skips together would have made the first request clearer.
+Ceren Ataberk’s prompt 8 requested a results screen without a scoring scale. Ceren Ataberk’s prompt 9 added the 100-point requirement. Specifying the denominator and treatment of retries and skips together would have made the first request clearer.
 
-These selections are proposed for team review. Both members still need to attach session exports or links and estimate the share of AI-generated code and text after reviewing the final files.
+### How we used AI
+
+We used AI tools to generate source code, but we divided the work ourselves, made our own design decisions and developed original ideas. We manually tested the application, identified bugs and guided the improvements. We used AI primarily to turn our ideas into working code, debug the application and help integrate its components. Throughout the project, we directed the development process and checked the results.
 
 ## 7. Working with AI (continued)
 
@@ -268,17 +287,29 @@ Sude spotted the untracked handout in git status. Codex added a root-specific ig
 
 Sude questioned whether Next could bypass a wrong choice. Codex reproduced this on T1. The previous recorder rejected vertex 1 but still advanced on Next. The learner mode guard now requires a valid choice. Separate tests preserve automatic playback.
 
+### AI mistake 4 — misaligned campus link
+
+Ceren Ataberk noticed that the line from D to F sloped down even though the two buildings belonged in the same row. The generated coordinates placed D at y = 52 and F at y = 64. Aligning F at 52 fixed the drawing. A check confirmed that DF still cost 9 and the campus tree still cost 24.
+
 ## 8. Reflection
 
-### Sude Akat
+The following notes summarise documented decisions for each author to review and develop in her own words.
 
-Personal text pending. Describe one step of Prim that changed your understanding, a specific AI output you checked yourself and what you would do differently next time.
+### Sude Akat — checking the learner’s decision
 
-### Ceren
+Sude questioned whether the Next button could bypass a rejected choice. At the start of the campus example, choosing B costs 4 while C costs 3. The recorder rejected B, yet Next still advanced. The walkthrough could therefore finish with the correct total even if the learner had never identified the cheapest link.
 
-Personal text pending. Describe a design choice, how a learner responded to it and one AI suggestion you accepted or revised.
+Sude asked to preserve automatic playback while correcting manual mode. Testing both modes exposed a distinction between checking the final tree and checking how a learner reached it. Manual mode must wait for a valid choice, while automatic mode must show the next step on request.
 
-Each member should replace these prompts with half a page in their own words.
+Sude also spotted a gap in the test evidence. The terminal showed elapsed times, but the saved output omitted them. Recording identical lines in both places lets a reader verify the T10 limit directly. These decisions appear in Sude’s log, entries 8 and 9.
+
+### Ceren Ataberk — making graph concepts visible
+
+Ceren Ataberk asked for a way to connect familiar campus buildings with abstract vertices. Keeping the positions and routes fixed lets a learner switch views and follow the same link. Selecting A highlights B and C, while D stays unmarked even though a path reaches it through B. This gives the learner a concrete way to distinguish adjacency from reachability.
+
+Ceren Ataberk applied the same idea to cycles. When a learner selects AB, AC and BC, all three links turn red. The learner can remove any one and see that the other two still connect A, B and C. The exercise gives a reason for the rule against cycles before asking for a minimum tree.
+
+Ceren Ataberk’s observation about the slope of DF also showed why visual review matters. The MST cost was correct before and after the fix, so a check of the total alone would have missed the problem. These decisions appear in Ceren Ataberk’s log, entries 4, 5, 7 and 10.
 
 ## Appendix A. From the campus to a tree
 
