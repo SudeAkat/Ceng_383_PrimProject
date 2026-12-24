@@ -211,7 +211,7 @@ Two learners, labelled A and B, reported no previous knowledge of Prim’s algor
 | A | 8 | 2 | 1 | 72.73% | 73 |
 | B | 9 | 2 | 0 | 81.82% | 82 |
 
-Both learners answered two questions incorrectly. A skipped one additional question. The application divides correct first attempts by 11 and rounds the percentage to the nearest whole point. The reported times were illustrative, so we excluded them from the results.
+Both learners answered two questions incorrectly. A skipped one additional question. The application divides correct first attempts by 11 and rounds the percentage to the nearest whole point. Learner A completed the application in 28 minutes and Learner B in 24 minutes.
 
 ### Learner A — building a minimum spanning tree
 

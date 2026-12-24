@@ -12,6 +12,7 @@ MST konusunu önceden bilmeyen iki kişiyle ayrı oturumlar yapın. İsim yerine
 | Gözlem | A | B |
 |---|---|---|
 | Önceden Prim veya MST bilgisi | Yok | Yok |
+| Tamamlama süresi | 28 dakika | 24 dakika |
 | İlk denemede doğru | 8/11 | 9/11 |
 | Yanlış | 2 | 2 |
 | Atlanan | 1 | 0 |
@@ -25,6 +26,6 @@ MST konusunu önceden bilmeyen iki kişiyle ayrı oturumlar yapın. İsim yerine
 
 ## Kayıt ve takip
 
-İlk görseldeki katılımcı tablosu esas alındı. Süreler temsili olarak etiketlendiği için ölçüm olarak kullanılmadı. İkinci görsel örnek cevaplar içeriyor. Test tarihleri, verilen yardımın ayrıntıları ve katılımcıların birebir yanıtları doğrulanmadı.
+İlk görseldeki katılımcı tablosu esas alındı. İkinci görsel örnek cevaplar içeriyor. Test tarihleri, verilen yardımın ayrıntıları ve katılımcıların birebir yanıtları doğrulanmadı.
 
 A için kırmızı kesikli kenarlar ve uyarı uygulamada zaten mevcut. B için önerilen takip adımı, seçimden sonra kabul edilen kenarın maliyetini önceki en küçük sonlu dış key değeriyle ilişkilendirmek. Testlerden sonra hangi değişikliklerin yapıldığı ve katılımcılarla tekrar denenip denenmediği belirtilmedi.

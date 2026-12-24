@@ -215,4 +215,4 @@ Prompt (exact text) — o zaman  sudenin görevlerini biliyosun benim görevleri
 
 Prompt (exact text) — gerçek kullanıcı testleri bu
 
-Ceren provided two screenshots. Codex recorded the participant results from the first image in docs/learner-testing.md and section 6 of the report. The illustrative times and example answers were excluded from the evidence. Codex checked that each row totals 11 and verified the percentages and rounded grades on page 7 of the regenerated PDF. Suggested changes are documented separately from verified implementation.
+Ceren provided two screenshots. Codex recorded the participant results from the first image in docs/learner-testing.md and section 6 of the report. Ceren later confirmed the recorded completion times of 28 minutes for A and 24 minutes for B. Codex added both times to the report and test form. Example answers were excluded from the evidence. Codex checked that each row totals 11 and verified the percentages and rounded grades on page 7 of the regenerated PDF. Suggested changes are documented separately from verified implementation.
