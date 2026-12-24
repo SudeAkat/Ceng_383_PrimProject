@@ -36,5 +36,16 @@
 <div id="controls"></div><p id="note" aria-live="polite"></p></section>
 <section id="details"></section>
 </div></div></main>
-<script type="module" src="app.js"></script>
+<script>
+const offline = location.protocol === 'file:'
+const app = document.createElement('script')
+if (!offline) app.type = 'module'
+app.src = offline ? 'bundle.js' : 'app.js'
+app.onerror = () => {
+  document.querySelector('h1').textContent = 'Could not load Campus Links'
+  document.getElementById('lesson').textContent =
+    'Extract the entire folder and keep index.html, bundle.js and style.css together.'
+}
+document.body.append(app)
+</script>
 </html>

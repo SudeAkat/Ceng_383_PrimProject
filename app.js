@@ -26,7 +26,7 @@ const lessons=[
  ['Code','Follow the queue','A <b>priority queue</b> returns a pair with the smallest cost first. When a cheaper offer arrives, we insert a new pair. The old one stays in the queue, crossed out below.<p>Start at A. C offers E a link for 7. Later D improves that offer to 2. Watch what happens to (7, E). Step through the highlighted code. Each step processes one queue removal.</p>',
  'What if a popped vertex has already joined?', ['Skip the entry','Add its cost again','Remove the vertex'],0,'An old offer is stale. The vertex already has its link, so charging again would count it twice.']
 ]
-let stage=0, unlocked=0, step=0, start=0, manual=false, frames=[]
+let stage=0, step=0, start=0, manual=false, frames=[]
 const passed=new Set(), chosen=new Set()
 let playback
 function trace(){
@@ -138,7 +138,6 @@ $('restart').onclick=()=>{
   passed.clear()
   chosen.clear()
   attempts.forEach(record=>record.clear())
-  unlocked=0
   openLesson(0)
 }
 function check(ok,msg){
@@ -148,7 +147,6 @@ function check(ok,msg){
   $('feedback').textContent=msg
   if(ok){
     passed.add(stage)
-    unlocked=Math.max(unlocked,Math.min(5,stage+1))
     navigation()
     if(firstPass && passed.size===lessons.length)showResults()
   }
@@ -159,7 +157,7 @@ function navigation(){
   $('completion').value=passed.size
   $('count').textContent=passed.size+' of 6 complete'
   lessons.forEach(([title],i)=>{
-    const b=button(nav,title,()=>openLesson(i),i>unlocked)
+    const b=button(nav,title,()=>openLesson(i))
     const badge=document.createElement('span')
     badge.textContent=passed.has(i)?'\u2713':i+1
     b.prepend(badge)
@@ -167,7 +165,8 @@ function navigation(){
     if(i===stage)b.setAttribute('aria-current','step')
   })
   $('prev').disabled=!stage
-  $('forward').disabled=!passed.has(stage)
+  $('forward').disabled=stage===5 && passed.size!==lessons.length
+  $('forward').title=$('forward').disabled?'Complete or skip the checks in all six lessons to see results.':''
   $('forward').textContent=stage===5?'View results →':'Continue →'
 }
 $('prev').onclick=()=>openLesson(stage-1)

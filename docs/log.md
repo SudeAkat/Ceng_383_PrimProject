@@ -11,8 +11,10 @@
 | 8 | 2026-12-24 | Sude | OpenAI Codex GPT-6 | Preserve performance measurements | Testlerin çalışma süreleri terminalde görünüyor ama results.txt dosyasına kaydedilmiyor özellikle T10 performansını kanıtlamak için süreleri de kaydetmemiz gerekmiyor mu | Reused the timed terminal line in results.txt | Sude noticed missing timings in the saved evidence | Compared all 12 lines with terminal output and checked the standalone CLI | Session export pending |
 | 9 | 2026-12-24 | Sude | OpenAI Codex GPT-6 | Prevent skipped choices | lesson.mjs de kullanıcı doğru düğümü seçmeden next yapabiliyor mu burda bi eksiklik var gibi geldi bana bi kontrol eder misin otomatik mod bozulmasın ama | Added a learner mode guard while keeping automatic playback as default | Sude identified a potential bypass | Reproduced on T1 and tested both modes | Session export pending |
 | 10 | 2026-12-24 | Sude | OpenAI Codex GPT-6 | Verify before publishing | şimdi bütün testleri tekrar çalıştır bi sorun yoksa raporu da güncelle commit ve push yap | Updated report and timed results | Sude requested a full test run before commit | 12 CLI cases and lesson suite passed | Session export pending |
-
 | 11 | 2026-12-24 | Sude | OpenAI Codex GPT-6 | Integrate the two branches | yapmaya başla bi | Connected the campus interface to core.mjs and lesson.mjs and combined tests | Sude requested integration after Ceren completed the interface | 13 CLI cases, recorder tests and six lessons in Chrome | Session export pending |
+| 12 | 2026-12-24 | Sude | OpenAI Codex GPT-6 | Allow free navigation | program şuan soruları yapmadan mesela stage5 e geçmiyor onu düzeltelim | Enabled direct lesson selection and Continue without answering | Sude requested access to stage 5 before completing quizzes | Browser tests for direct access and scoring | Session export pending |
+
+| 13 | 2026-12-24 | Sude | OpenAI Codex GPT-6 | Open index.html offline after discussing a local bundle | tamam öyle yapalım | Generated bundle.js from the three source modules and kept HTTP mode | Sude chose double-click startup without hosting | Chrome opened a three-file copy and passed all six lessons in both modes | Session export pending |
 
 See [Ceren's prompt log](../Ceren-prompt-log.md) for the interface sessions.
 

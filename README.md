@@ -4,19 +4,22 @@ Sude Akat developed the Prim core, recorder and algorithm tests. Ceren developed
 
 ## Run on Windows
 
-Install Node.js (tested with v26.15.1) and Google Chrome. No npm dependencies are required.
-From the project root run one command and open [Campus Links](http://127.0.0.1:3830/) in Chrome.
+Extract the ZIP first, then double-click **index.html** to open it in Chrome.
+Keep **index.html**, **style.css** and **bundle.js** in the same folder.
+The lessons work offline without Node.js, a terminal or a server.
 
-```powershell
-node server.js
-```
-
-Keep the terminal open and use Ctrl+C to stop. The local server supplies ES modules over HTTP.
-Complete or skip each check to unlock the next lesson. Select cable costs in lesson 3.
+Open any lesson from the top menu or use Continue without answering. Moving between lessons
+does not record a skip or mark a lesson complete. Finish or explicitly skip the checks in
+all six lessons to see the final score. Select cable costs in lesson 3.
 In lesson 5 choose Pick vertices to answer on the map. Back restores the previous decision.
 Lesson 6 shows the live Prim source and stale pops. Its four extra practice questions are ungraded.
 
 ## Test
+
+Development and terminal tests require Node.js (tested with v26.15.1). No npm packages are needed.
+After editing core.mjs, lesson.mjs or app.js, run `node build.mjs` and include the updated
+bundle.js in the submission. Run `node build.mjs --check` to verify it is current.
+For live development, `node server.js` serves the source modules at http://127.0.0.1:3830/.
 
 ```powershell
 node prim.mjs tests/T1.txt
@@ -27,10 +30,10 @@ node tests/browser.js
 
 The CLI accepts a filename or stdin. Use n m followed by m lines u v w with zero-based endpoints.
 The first command prints `weight 24 edges 6 connected yes`. The second regenerates T9 and T10,
-checks T1?T12 and Ceren's graph, and replaces [timed results](tests/results.txt) when all pass.
+checks T1–T12 and Ceren's graph, and replaces [timed results](tests/results.txt) when all pass.
 Times include Node startup and reading the graph, excluding generation. T10 must finish under 5000 ms.
-The third command checks playback and quiz logic. The last runs all six lessons on a temporary local
-server in headless Chrome, falling back to Edge. Set the CHROME environment variable to override the path.
+The third command checks playback and quiz logic. The last runs all six lessons both offline and on a
+temporary local server in headless Chrome, falling back to Edge. Set CHROME to override the browser path.
 
 ## Integration
 
@@ -41,7 +44,7 @@ Use prim directly for large graphs. Full playback is intended for small classroo
 
 ## Credits
 
-The CENG383 project handout supplies T1?T8 and generation rules for T9?T10. Course notes are cited
+The CENG383 project handout supplies T1–T8 and generation rules for T9–T10. Course notes are cited
 in the report and [interface notes](Ceren-report.md). OpenAI Codex (GPT-6) assisted with JavaScript,
 HTML/CSS, tests, lesson text, integration and documentation.
 

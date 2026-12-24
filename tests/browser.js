@@ -7,15 +7,15 @@ function test(){
       assert(items.length===2)
       const choices=items[0].querySelectorAll('button')
       choices[(i+1)%3].click()
-      assert(items[0].querySelector('.answer.retry') && $('forward').disabled)
+      assert(items[0].querySelector('.answer.retry') && !passed.has(stage))
       choices[i].click()
-      assert($('forward').disabled)
+      assert(!passed.has(stage))
       const tf=items[1].querySelectorAll('button')
       const [left,right]=Array.from(tf,b=>b.getBoundingClientRect())
       assert(left.top===right.top && left.height===right.height && Math.abs(left.width-right.width)<1 && left.right<right.left)
       const key=[1,1,null,0,1,0][stage]
       tf[1-key].click()
-      assert(items[1].querySelector('.answer.retry') && $('forward').disabled)
+      assert(items[1].querySelector('.answer.retry') && !passed.has(stage))
       tf[key].click()
       assert(items[1].querySelector('.answer.success'))
     }
@@ -23,6 +23,18 @@ function test(){
     if(stage!==5)$('forward').click()
     else assert(!$('results').hidden)
   }
+  const go=i=>document.querySelectorAll('nav button')[i].click()
+  go(4)
+  assert(stage===4 && step===0 && !document.querySelector('.next').disabled)
+  $('forward').click()
+  assert(stage===5 && $('forward').disabled && $('results').hidden)
+  go(0)
+  for(let i=1;i<=4;i++){
+    $('forward').click()
+    assert(stage===i)
+  }
+  assert(!passed.size && attempts.every(row=>row.size===0) && $('completion').value===0)
+  go(0)
   const nodes=()=>$('map').querySelectorAll('button:not(.cost)')
   if(stage===0){
     assert(document.querySelectorAll('.campus .building svg').length===7)
@@ -146,7 +158,7 @@ function test(){
   assert(!$('results').hidden && $('percent').textContent==='100/100' && $('summaryText').textContent.startsWith('11 of 11'))
   $('restart').click()
   $('quiz').querySelector('.skip').click()
-  assert($('forward').disabled && attempts[0].get(0)===null)
+  assert(!$('forward').disabled && !passed.has(0) && attempts[0].get(0)===null)
   $('quiz').querySelector('.binary button:last-child').click()
   assert(!$('forward').disabled && score(0)===1)
   for(let i=1;i<6;i++){
@@ -175,13 +187,32 @@ const browser=process.env.CHROME || [
 if(!browser)throw Error('Set CHROME to your browser executable')
 const tmp=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'campus-'))
 const script='\n;try {('+test.toString()+')()} catch(e){document.body.textContent="TEST_FAILED "+e.stack}'
-const server=serve(0,url=>{
-  execFile(browser,['--headless','--disable-gpu','--no-first-run','--user-data-dir='+tmp,'--dump-dom',url],
-    {encoding:'utf8',timeout:30000},(error,html,stderr)=>{
-      server.close()
-      if(error || !html.includes('<body>ALL_CHECKS_PASSED')){
-        console.error(error||html.match(/TEST_FAILED[^<]*/)?.[0]||stderr.slice(-600),html.slice(-400))
-        process.exitCode=1
-      }else console.log('Six lessons passed in '+path.basename(browser))
-    })
-},script)
+const {pathToFileURL}=require('node:url')
+const run=require('node:util').promisify(execFile)
+const root=path.resolve(__dirname,'..')
+async function check(url,label,expected='<body>ALL_CHECKS_PASSED'){
+  const {stdout:html}=await run(browser,['--headless','--disable-gpu','--no-first-run',
+    '--user-data-dir='+path.join(tmp,label),'--dump-dom',url],{encoding:'utf8',timeout:30000})
+  if(!html.includes(expected))throw Error(label+': '+(html.match(/TEST_FAILED[^<]*/)?.[0]||html.slice(-450)))
+  console.log(label+' passed in '+path.basename(browser))
+}
+async function main(){
+  await run(process.execPath,[path.join(root,'build.mjs'),'--check'])
+  const folder=path.join(tmp,'Campus Links')
+  fs.mkdirSync(folder)
+  for(const name of ['index.html','style.css','bundle.js'])
+    fs.copyFileSync(path.join(root,name),path.join(folder,name))
+  const url=pathToFileURL(path.join(folder,'index.html')).href
+  await check(url,'offline-startup','Connect the campus')
+  // Inject assertions into the private scope of the temporary copy only.
+  const file=path.join(folder,'bundle.js')
+  const bundle=fs.readFileSync(file,'utf8')
+  fs.writeFileSync(file,bundle.replace(/\}\)\(\);\s*$/,()=>script+'\n})();'))
+  await check(url,'offline-six-lessons')
+  const server=serve(0,async address=>{
+    try{await check(address,'server-six-lessons')}
+    catch(error){console.error(error);process.exitCode=1}
+    finally{server.close()}
+  },script)
+}
+main().catch(error=>{console.error(error);process.exitCode=1})
