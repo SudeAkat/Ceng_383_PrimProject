@@ -54,6 +54,10 @@ The updated lesson counts one road per offer (Prim notes, p. 5). Dijkstra adds t
 
 The ES module core.mjs has no dependency on a browser or on Node file APIs. The terminal entry point prim.mjs parses the course input and prints a single result line. The lesson module imports the same Prim function. Neither mode requires a third-party graph library.
 
+Chrome blocked local module imports. The offline ZIP packages index.html, style.css and bundle.js. The build script combines the same sources for use without a server.
+
+Anyone can open any lesson. Only explicit skips count as skipped answers. Results require all six lessons to be completed.
+
 ### Recording a decision
 
 The optional recorder observes six events. Root creates a component. Choose shows the decision before a valid removal. Add marks the city as included. Update replaces a cheaper connection's key and parent. Stale records a discarded ticket. Done reports the final forest.
@@ -62,7 +66,7 @@ Each snapshot contains the included cities, selected roads, crossing roads, curr
 
 ### Moving through the lesson
 
-Automatic mode advances with Next alone. In learner mode, Next pauses at every choice, even after Back. A valid answer advances directly to the next frame. The interface groups each removal with its key updates. Pick vertices disables Next and calls the recorder to validate the selected building. Stage 5 hides stale removals. Stage 6 displays them. If the learner goes back and chooses a different tied city, the recorder replays the saved choices and rebuilds the remaining steps. This costs more than a single heap operation but keeps the selected path consistent on small examples.
+Next advances automatic playback. Pick vertices disables Next until a valid choice advances the lesson. Back lets the learner try another tied city. The recorder replays the choices to rebuild later steps. Each frame groups a removal with its key updates. Stage 5 hides stale removals and stage 6 displays them.
 
 The code panel can read the source of prim directly. Each frame supplies a one-based line range. This design assumes unminified source. A source change can affect these ranges, so the playback tests check range bounds and root highlighting.
 
@@ -186,7 +190,7 @@ check stale tickets, reject invalid choices, and revisit a tie after Back. On T1
 
 The T1 trace confirms that city 4 receives keys 7 and 2 in order. Three stale pops leave totals of 15, 24 and 24. Playback tests check the joining order and queue counts against CENG383_Prim.pptx, slides 43–52 and 56–66. T1 has 10 pops including 3 stale entries. T3 has 17 including 7 stale entries. The quiz tests check every option and reject an invalid index.
 
-Run node tests/run.mjs, node tests/lesson.mjs and node tests/browser.js from the repository root.
+Run node tests/run.mjs, node tests/lesson.mjs and node tests/browser.js from the repository root. Chrome passed all six lessons offline and over HTTP. Jumping to stage 5 left scores and completion unchanged.
 
 ## 6. Learner testing
 
@@ -218,9 +222,23 @@ OpenAI Codex (GPT-6) generated the initial JavaScript implementation, tests, les
 
 The course handout provides independent expected outputs for T1 through T10. The runner checks all three fields and the generated edge counts. T11 and T12 add hand-calculable cases for isolated vertices, parallel roads and a negative loop. A matching total alone cannot establish that a learner saw the right step. Playback tests cover that gap.
 
-### Evidence still needed
+### Three prompts with testable outcomes
 
-Attach each member's session exports or links and review decisions. Select three strong and three weak prompts from the complete team log and explain the effect of each. Estimate the AI contribution after reviewing the final code and teaching text.
+Sude 9 identified a possible way to bypass a wrong choice and asked to preserve automatic playback. This gave two tests on T1. Next had to stay on an unanswered decision in learner mode and advance in automatic mode.
+
+Ceren 5 asked for the cycle itself to turn red and for a short explanation. Selecting AB, AC and BC made the expected result visible. The browser test also checked that an unrelated edge stayed unmarked.
+
+Sude 8 identified the difference between terminal output and saved timings. The runner now prints and saves the same line, so a reviewer can check the five-second limit from the recorded T10 result.
+
+### Three prompts that left decisions open
+
+Sude 1 listed the whole assignment but requested only one original test. The handout required two per team. A better first step would specify team-wide acceptance criteria alongside individual tasks.
+
+Ceren 3 asked for a more professional interface. It left the visual criteria open. Ceren 7 later gave a measurable target for the True and False buttons, which the browser test checks for equal size and alignment.
+
+Ceren 8 requested a results screen without a scoring scale. Ceren 9 added the 100-point requirement. Specifying the denominator and treatment of retries and skips together would have made the first request clearer.
+
+These selections are proposed for team review. Both members still need to attach session exports or links and estimate the share of AI-generated code and text after reviewing the final files.
 
 ## 7. Working with AI (continued)
 

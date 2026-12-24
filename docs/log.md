@@ -16,6 +16,8 @@
 
 | 13 | 2026-12-24 | Sude | OpenAI Codex GPT-6 | Open index.html offline after discussing a local bundle | tamam öyle yapalım | Generated bundle.js from the three source modules and kept HTTP mode | Sude chose double-click startup without hosting | Chrome opened a three-file copy and passed all six lessons in both modes | Session export pending |
 
+| 14 | 2026-12-24 | Sude | OpenAI Codex GPT-6 | Continue submission preparation | tamam | Published the offline changes on integration and drafted a comparison of six prompts | Team review pending | Chrome tests and PDF checks | Session export pending |
+
 See [Ceren's prompt log](../Ceren-prompt-log.md) for the interface sessions.
 
 ## P1
