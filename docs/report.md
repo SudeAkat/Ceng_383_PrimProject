@@ -1,4 +1,4 @@
-# CENG383 | Teaching Prim's algorithm (draft)
+# CENG383 | Teaching Prim's algorithm
 
 ## 1. Team and roles
 
@@ -293,23 +293,21 @@ Ceren Ataberk noticed that the line from D to F sloped down even though the two 
 
 ## 8. Reflection
 
-The following notes summarise documented decisions for each author to review and develop in her own words.
+### Sude Akat
 
-### Sude Akat — checking the learner’s decision
+I learned how easily a correct final result can hide a problem in an interactive lesson. In our campus example, Prim starts at A. The link to B costs 4 and the link to C costs 3, so C should join first. I wondered what would happen if a learner chose B and then pressed Next. The program rejected B but still let the learner advance. The tree could end up costing 24 even though the learner had missed the very first decision.
 
-Sude questioned whether the Next button could bypass a rejected choice. At the start of the campus example, choosing B costs 4 while C costs 3. The recorder rejected B, yet Next still advanced. The walkthrough could therefore finish with the correct total even if the learner had never identified the cheapest link.
+When I asked Codex to investigate, I wanted to keep automatic playback working. That distinction helped me state exactly what to test. In manual mode, a wrong choice should leave the learner at the same step. In automatic mode, Next should demonstrate the cheapest valid choice.
 
-Sude asked to preserve automatic playback while correcting manual mode. Testing both modes exposed a distinction between checking the final tree and checking how a learner reached it. Manual mode must wait for a valid choice, while automatic mode must show the next step on request.
+I also noticed that the terminal showed test times while the saved results left them out. Anyone reading the file would have had to rerun T10 to check the five-second limit. Next time I would specify what evidence each test should save when I ask an AI tool to help write it.
 
-Sude also spotted a gap in the test evidence. The terminal showed elapsed times, but the saved output omitted them. Recording identical lines in both places lets a reader verify the T10 limit directly. These decisions appear in Sude’s log, entries 8 and 9.
+### Ceren Ataberk
 
-### Ceren Ataberk — making graph concepts visible
+I wanted learners to recognise the campus even after the buildings turned into vertices. I asked Codex to keep each building in the same place and highlight its neighbours in purple. Selecting A makes the distinction clear. B and C connect directly to A, while reaching D requires another step through B.
 
-Ceren Ataberk asked for a way to connect familiar campus buildings with abstract vertices. Keeping the positions and routes fixed lets a learner switch views and follow the same link. Selecting A highlights B and C, while D stays unmarked even though a path reaches it through B. This gives the learner a concrete way to distinguish adjacency from reachability.
+Designing the tree-building exercise helped me understand why Prim only considers links with one endpoint in the tree. Once AB and AC are selected, adding BC closes a triangle without reaching a new building. I asked for all three links to turn red so learners could try removing different edges and see why the three buildings stayed connected.
 
-Ceren Ataberk applied the same idea to cycles. When a learner selects AB, AC and BC, all three links turn red. The learner can remove any one and see that the other two still connect A, B and C. The exercise gives a reason for the rule against cycles before asking for a minimum tree.
-
-Ceren Ataberk’s observation about the slope of DF also showed why visual review matters. The MST cost was correct before and after the fix, so a check of the total alone would have missed the problem. These decisions appear in Ceren Ataberk’s log, entries 4, 5, 7 and 10.
+I also spotted a small slope in the line from D to F. Correcting the drawing left the minimum cost at 24, so checking the total alone would never have caught it. Working with AI taught me to describe what a learner should see as precisely as I describe what the program should calculate. Next time I would include a visual check alongside each new interaction from the start.
 
 ## Appendix A. From the campus to a tree
 

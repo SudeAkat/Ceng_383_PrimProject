@@ -16,7 +16,7 @@ const html = pages.map((page,index) => {
     if (block.startsWith("```")) return "<pre>"+escape(block.slice(4,-4))+"</pre>";
     return "<p>"+escape(block)+"</p>";
   }).join("");
-  return `<article><header>CENG383 &nbsp; / &nbsp; ALGORITHMS <span>WORKING DRAFT</span></header>
+  return `<article><header>CENG383 &nbsp; / &nbsp; ALGORITHMS</header>
     ${content}<footer>Teaching Prim's algorithm <span>${index+1} / ${pages.length}</span></footer></article>`;
 }).join("");
 fs.writeFileSync(new URL("report.html", import.meta.url), `<!doctype html><meta charset="utf-8">
