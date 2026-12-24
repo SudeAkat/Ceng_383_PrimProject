@@ -15,7 +15,8 @@ function test(){
       assert(left.top===right.top && left.height===right.height && Math.abs(left.width-right.width)<1 && left.right<right.left)
       const key=[1,1,null,0,1,0][stage]
       tf[1-key].click()
-      assert(items[1].querySelector('.answer.retry') && !passed.has(stage))
+      assert(items[1].querySelector('.answer.retry'))
+      assert(passed.has(stage))
       tf[key].click()
       assert(items[1].querySelector('.answer.success'))
     }
@@ -86,7 +87,15 @@ function test(){
   assert(step===0 && frames[step].weight===0)
   for(const i of [2,1,3,4,5,6])vertex(i)
   assert(frames[step].weight===24)
-  answer(2)
+  const practice=$('quiz').querySelectorAll('fieldset')
+  practice[0].querySelector('button').click()
+  assert(!passed.has(4))
+  practice[1].querySelector('button').click()
+  assert(passed.has(4) && score(4)===0 && $('completion').value===5)
+  assert(document.querySelectorAll('nav button')[4].classList.contains('done'))
+  practice[0].querySelectorAll('button')[2].click()
+  assert(practice[0].querySelector('.answer.success') && score(4)===0)
+  $('forward').click()
   const extra=$('lesson').querySelectorAll('fieldset')
   assert(extra.length===4)
   extra[0].querySelectorAll('button')[1].click()
@@ -156,11 +165,15 @@ function test(){
     }
   }
   assert(!$('results').hidden && $('percent').textContent==='100/100' && $('summaryText').textContent.startsWith('11 of 11'))
+  assert($('skippedChecks').hidden && !$('skippedList').children.length)
   $('restart').click()
   $('quiz').querySelector('.skip').click()
   assert(!$('forward').disabled && !passed.has(0) && attempts[0].get(0)===null)
+  go(1)
+  go(0)
+  assert($('quiz').querySelector('legend').textContent.includes('Skipped'))
   $('quiz').querySelector('.binary button:last-child').click()
-  assert(!$('forward').disabled && score(0)===1)
+  assert(!$('forward').disabled && score(0)===1 && passed.has(0))
   for(let i=1;i<6;i++){
     $('forward').click()
     if(i>=4)while(!document.querySelector('.next').disabled)document.querySelector('.next').click()
@@ -168,6 +181,9 @@ function test(){
     assert(!$('forward').disabled && score(i)===0)
   }
   assert(!$('results').hidden && $('summaryText').textContent.includes('10 skipped') && $('percent').textContent==='9/100')
+  assert(!$('skippedChecks').hidden && $('skippedList').children.length===10)
+  assert($('skippedList').textContent.includes('Lesson 5 · Question 2'))
+  assert($('skippedList').textContent.includes('Lesson 3 · Activity'))
   $('breakdown').querySelector('button').click()
   $('quiz').querySelector('button').click()
   assert(score(0)===1)

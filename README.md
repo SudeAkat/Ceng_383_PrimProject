@@ -1,6 +1,26 @@
-# Campus Links | CENG383
+# Campus Links · CENG 383
 
-Sude Akat developed the Prim core, recorder and algorithm tests. Ceren developed the six lessons, interface and browser tests. See [the report](docs/report.pdf), [Sude's log](docs/log.md) and [Ceren's log](Ceren-prompt-log.md).
+Campus Links teaches minimum spanning trees and Prim's algorithm through six interactive lessons on a campus map.
+
+## Team contributions
+
+### Ceren — User interface and learning activities
+
+- Built the six lesson screens, campus map and graph view in [index.html](index.html), [style.css](style.css) and [app.js](app.js).
+- Designed the neighbour highlighting, cycle warnings and hands-on activity where learners build a minimum spanning tree.
+- Implemented the custom graph editor, starting vertex selector, Back and Next controls, and visual displays for the tree, candidate edges, keys and priority queue.
+- Developed the graded Quick Checks, feedback, scoring and results screen.
+- Prepared T6–T8, contributed [a test graph with repeated key improvements](tests/Ceren.txt) and developed the [browser tests](tests/browser.js).
+- Documented the learner's path in the [interface notes](Ceren-report.md) and recorded [Ceren's AI prompts](Ceren-prompt-log.md).
+
+### Sude Akat — Prim's algorithm, testing and integration
+
+- Implemented the weighted graph, binary min-heap priority queue and Prim's algorithm in [core.mjs](core.mjs), including stale entry checks and minimum spanning forests for disconnected graphs.
+- Built the [terminal runner](prim.mjs) and the [step recorder](lesson.mjs). The recorder validates vertex choices, accepts tied minimum keys and supports replay after Back.
+- Prepared T1–T5 and two original graphs, T11 and T12. Automated the [combined test suite](tests/run.mjs), including T9–T10 generation and [performance measurements](tests/results.txt).
+- Developed the four ungraded Lesson 6 practice questions and [tests for playback, choices and quiz answers](tests/lesson.mjs).
+- Connected Ceren's interface to the shared Prim implementation, added the [offline build](build.mjs) and extended browser tests to cover offline and server-based use.
+- Prepared the algorithm and testing sections of the [project report](docs/report.pdf) and recorded [Sude's AI prompts](Sude-prompt-log.md).
 
 ## Run on Windows
 
@@ -12,6 +32,9 @@ Open any lesson from the top menu or use Continue without answering. Moving betw
 does not record a skip or mark a lesson complete. Finish or explicitly skip the checks in
 all six lessons to see the final score. Select cable costs in lesson 3.
 In lesson 5 choose Pick vertices to answer on the map. Back restores the previous decision.
+Answering or explicitly skipping both quiz questions earns the lesson tick. Incorrect answers
+and skips earn no points. Results list skipped checks by lesson, number and topic.
+Returning to a lesson preserves the first score and any skips.
 Lesson 6 shows the live Prim source and stale pops. Its four extra practice questions are ungraded.
 
 ## Test

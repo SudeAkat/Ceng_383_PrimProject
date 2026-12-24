@@ -300,7 +300,9 @@ const topics=[
   ['Skipping stale entries','Avoiding duplicate costs']
 ]
 function showLessonScore(){
-  $('lessonScore').textContent=score(stage)+' / '+capacity(stage)+' correct'
+  const row=attempts[stage]
+  const skipped=[...row.values()].filter(v=>v===null).length
+  $('lessonScore').textContent=row.size+' / '+capacity(stage)+' done · '+score(stage)+' correct · '+skipped+' skipped'
   $('scoreRule').textContent=stage===2
     ? 'Only your first “Check my tree” submission counts toward your score out of 100. You can skip for zero points.'
     : 'Each check counts equally toward your score out of 100. Only first answers count. Retry for practice or skip for zero points.'
@@ -323,6 +325,15 @@ function showResults(){
   $('percent').textContent=percent+'/100'
   $('ring').style.setProperty('--filled',percent+'%')
   const skipped=attempts.reduce((sum,row)=>sum+[...row.values()].filter(v=>v===null).length,0)
+  $('skippedChecks').hidden=skipped===0
+  $('skippedList').replaceChildren()
+  topics.forEach((items,i)=>items.forEach((topic,j)=>{
+    if(attempts[i].get(j)!==null)return
+    const item=document.createElement('li')
+    const label=i===2?'Activity':'Question '+(j+1)
+    item.textContent='Lesson '+(i+1)+' · '+label+' — '+topic
+    $('skippedList').append(item)
+  }))
   $('summaryText').textContent=earned+' of '+possible+' correct on the first try. '+(earned===possible?'Every check was correct on your first attempt!':skipped+' skipped · '+(possible-earned-skipped)+' incorrect on the first try.')
   $('breakdown').replaceChildren()
   lessons.forEach(([title],i)=>{
@@ -441,10 +452,12 @@ function quiz(){
       const extra=total()-optimum
       check(!extra,extra?'Connected! You can still save '+extra+'. Try adding a cheap route and removing the most expensive link on its loop.':'Minimum reached! Your six links cost '+optimum+'.')
     })
-    button(q,'Skip activity →',()=>{
+    if(!passed.has(stage))button(q,'Skip activity →',()=>{
       recordAnswer(0,null)
-      check(true,'Activity skipped. You can continue or practise building a tree.')
+      check(true,attempts[stage].get(0)===null?'Activity skipped. You can continue or practise building a tree.':'Activity finished. Your first attempt stays recorded.')
+      quiz()
     }).className='skip'
+    if(attempts[stage].get(0)===null)q.append(' Skipped · practice only.')
     return
   }
   if(stage>=4 && step<frames.length-1){
@@ -469,17 +482,15 @@ function quiz(){
       'Check whether E is already in the tree before adding the cost of another offer.']
   }
   const [claim,truth,explanation,hint]=statements[stage]
-  const finished=new Set()
-  let skippedAny=false
-  function finish(id){
-    finished.add(id)
-    if(finished.size===2)check(true,skippedAny?'Quick check finished. You can review skipped questions later.':'Both answers are correct.')
+  function finish(){
+    if(attempts[stage].size===capacity(stage))
+      check(true,'Quick check complete. Skipped questions are listed in your results. Retry for practice.')
   }
   function ask(title,prompt,choices,key,reason,clue){
     const id=choices.length===2?1:0
     const box=document.createElement('fieldset')
     const caption=document.createElement('legend')
-    caption.textContent=title
+    caption.textContent=title+(attempts[stage].get(id)===null?' · Skipped':'')
     const options=document.createElement('div')
     if(choices.length===2)options.className='binary'
     box.append(caption,prompt,options)
@@ -497,25 +508,27 @@ function quiz(){
         option.className=ok?'success':'retry'
         response.className='answer '+option.className
         response.textContent=ok?'Correct! '+reason:'Try again. '+clue
-        if(ok){
-          skip.remove()
-          finish(id)
-        }
+        skip.remove()
+        finish()
       })
       option.setAttribute('aria-pressed','false')
       if(choices.length>2)option.dataset.letter='ABC'[i]
     })
     const skip=button(box,'Skip question →',()=>{
       recordAnswer(id,null)
-      skippedAny=true
-      for(const other of options.querySelectorAll('button'))other.disabled=true
       skip.remove()
+      caption.textContent=title+' · Skipped'
       response.className='answer skipped'
-      response.textContent='Skipped. You can practise this question later.'
-      finish(id)
+      response.textContent='Skipped for zero points. You can still practise this question.'
+      finish()
+      if($('results').hidden){
+        const next=q.querySelector('.skip')?.closest('fieldset')
+        ;(next?.querySelector('button') || $('forward')).focus()
+      }
     })
     skip.className='skip'
     skip.setAttribute('aria-label','Skip question '+(id+1))
+    if(attempts[stage].has(id))skip.remove()
     box.append(response)
     q.append(box)
   }
