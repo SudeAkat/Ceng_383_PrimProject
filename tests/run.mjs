@@ -20,10 +20,10 @@ generate("T10", 100000, [1,7], 1009, 199992);
 
 const expected = [
   [24,6], [17,4], [55,9], [15,4], [0,0], [12,4,"no"],
-  [3,3], [-3,3], [6995,999], [26733205,99999], [6,2,"no"], [1,2]
+  [3,3], [-3,3], [6995,999], [26733205,99999], [6,2,"no"], [1,2], [26,4]
 ];
 const results = expected.map(([weight, edges, connected = "yes"], i) => {
-  const test = "T" + (i + 1);
+  const test = i === 12 ? "Ceren" : "T" + (i + 1);
   const start = performance.now();
   const output = execFileSync(process.execPath, ["prim.mjs", "tests/" + test + ".txt"],
     { encoding: "utf8" }).trim();

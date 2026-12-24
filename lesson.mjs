@@ -61,7 +61,7 @@ export function createLesson(graph, start = 0, { mode = "auto" } = {}) {
       if (s.key[v] === Infinity) return reject("No road from the tree reaches this vertex yet. Check the component start or a crossing road.");
       const min = s.queue[0].key;
       if (s.key[v] !== min)
-        return reject(`Your road costs ${s.key[v]}. A road from the tree costs only ${min}.`);
+        return reject(`Your road costs ${s.key[v]}. A cheaper road from the tree costs only ${min}.`);
       choices.length = s.turn;
       choices.push(v);
       steps = replay();

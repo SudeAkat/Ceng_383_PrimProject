@@ -4,13 +4,13 @@
 
 Sude Akat is responsible for the graph representation, the priority queue, Prim's algorithm, the terminal runner, automated checks and the step recorder. She also prepares the programming lesson and the technical sections of this report.
 
-Ceren is responsible for the browser interface and the learner's path through the six stages. Integration depends on a shared contract for recording steps and responding to learner choices.
+Ceren is responsible for the browser interface and the learner's path through the six stages. The browser and terminal now share the same Prim function. The map labels vertices 0 through 6 as buildings A through G.
 
 ## 2. The learner's path
 
 ### Teaching plan
 
-1. Graphs. Start with a road map. Ask the learner to identify a city and a road before introducing the terms vertex and edge.
+1. Graphs. Start with a campus map. Click the library to highlight its neighbours, then switch to a graph without moving the buildings.
 
 2. Weights and spanning trees. Give each road a cost. Ask which road can be removed from a cycle without disconnecting the map. A spanning tree connects all n cities with n - 1 roads and no cycle.
 
@@ -18,7 +18,7 @@ Ceren is responsible for the browser interface and the learner's path through th
 
 4. Prim's rule. Starting at 0 on T1, take road 0-2 for 3. Looking only at city 2 suggests paying 5 for 2-1. The whole tree offers 0-1 for 4. Ask which road Prim takes and why.
 
-Draft status. The interface and screenshots for stages 1 to 4 are pending.
+The campus stays in the same positions across all six stages. In stage 3, selecting the triangle ABC highlights the cycle in red. Appendix A shows each stage in Chrome.
 
 ## 2. The learner's path (continued)
 
@@ -38,7 +38,7 @@ On T1, city 4 joins for 2. When the old ticket for 7 appears, the total stays at
 
 The four questions check priority order, an obsolete ticket, an improved key and a disconnected graph. The correct actions are to choose C at cost 3 over B at 8, skip the ticket for an included city, push the improved cost of 2, and start a new tree when no crossing road remains.
 
-Draft status. Add screenshots for stages 5 and 6. The course comparison below covers the current lesson module.
+The four practice questions are optional. The score counts eleven first attempts across the course. Five lessons each have two checks and stage 3 has one tree-building task. Skips score zero. Review preserves the original score.
 
 ### Course material review
 
@@ -62,13 +62,13 @@ Each snapshot contains the included cities, selected roads, crossing roads, curr
 
 ### Moving through the lesson
 
-Automatic mode advances with Next alone. In learner mode, Next pauses at every choice, even after Back. A valid answer advances directly to the next frame. The interface can read requiresChoice to disable Next. If the learner goes back and chooses a different tied city, the recorder replays the saved choices and rebuilds the remaining steps. This costs more than a single heap operation but keeps the selected path consistent on small examples.
+Automatic mode advances with Next alone. In learner mode, Next pauses at every choice, even after Back. A valid answer advances directly to the next frame. The interface groups each removal with its key updates. Pick vertices disables Next and calls the recorder to validate the selected building. Stage 5 hides stale removals. Stage 6 displays them. If the learner goes back and chooses a different tied city, the recorder replays the saved choices and rebuilds the remaining steps. This costs more than a single heap operation but keeps the selected path consistent on small examples.
 
 The code panel can read the source of prim directly. Each frame supplies a one-based line range. This design assumes unminified source. A source change can affect these ranges, so the playback tests check range bounds and root highlighting.
 
 ### Limits
 
-The terminal runner never stores snapshots. Recording a full history of arrays and sorted queues for a large input would dominate memory use. T9 and T10 therefore exercise the terminal path. Browser integration and accessibility checks remain open.
+The terminal runner never stores snapshots. Recording a full history of arrays and sorted queues for a large input would dominate memory use. T9 and T10 therefore exercise the terminal path. Chrome tests cover all six lessons, manual ties, negative costs, skips, review and reset. A full accessibility review remains open.
 
 ## 4. The Prim core
 
@@ -153,28 +153,31 @@ function prim(graph, start = 0, record) {
 ## 5. Testing
 
 The CLI runner checks the exact output against Appendix A and verifies the generated
-edge counts. One measured T10 run took 218.6 ms (limit 5000 ms) including Node startup and input
+edge counts. One measured T10 run took 196.6 ms (limit 5000 ms) including Node startup and input
 parsing, excluding generation (Windows, Node v26.15.1). The runner writes identical timed results to the terminal and tests/results.txt. Timings vary by machine.
 
 ```
-T1 weight 24 edges 6 connected yes 48.2 ms
-T2 weight 17 edges 4 connected yes 45.3 ms
-T3 weight 55 edges 9 connected yes 43.9 ms
-T4 weight 15 edges 4 connected yes 47.8 ms
-T5 weight 0 edges 0 connected yes 45.0 ms
-T6 weight 12 edges 4 connected no 47.8 ms
-T7 weight 3 edges 3 connected yes 42.2 ms
-T8 weight -3 edges 3 connected yes 40.6 ms
-T9 weight 6995 edges 999 connected yes 54.7 ms
-T10 weight 26733205 edges 99999 connected yes 218.6 ms
-T11 weight 6 edges 2 connected no 39.9 ms
-T12 weight 1 edges 2 connected yes 41.8 ms
+T1 weight 24 edges 6 connected yes 43.7 ms
+T2 weight 17 edges 4 connected yes 49.8 ms
+T3 weight 55 edges 9 connected yes 49.1 ms
+T4 weight 15 edges 4 connected yes 42.4 ms
+T5 weight 0 edges 0 connected yes 45.3 ms
+T6 weight 12 edges 4 connected no 43.1 ms
+T7 weight 3 edges 3 connected yes 44.1 ms
+T8 weight -3 edges 3 connected yes 45.5 ms
+T9 weight 6995 edges 999 connected yes 54.8 ms
+T10 weight 26733205 edges 99999 connected yes 196.6 ms
+T11 weight 6 edges 2 connected no 47.0 ms
+T12 weight 1 edges 2 connected yes 46.3 ms
+Ceren weight 26 edges 4 connected yes 41.6 ms
 ```
 
 T11 isolates the starting vertex and the last vertex. The middle component costs
 2 + 4 = 6. This catches implementations that stop when the first queue empties.
 T12 includes a negative self-loop and parallel roads. The loop cannot connect
 cities. The cheaper parallel road and the final link cost −2 + 3 = 1.
+
+Ceren's graph improves the offer for vertex 1 from 50 to 9 to 1. The four links cost 2 + 3 + 1 + 20 = 26. This checks repeated improvements to the same vertex.
 
 Playback tests compare all possible starting vertices on the ten small inputs,
 check stale tickets, reject invalid choices, and revisit a tie after Back. On T1, Next stayed on the decision after a wrong answer in learner mode. Both modes finished at weight 24.
@@ -183,7 +186,7 @@ check stale tickets, reject invalid choices, and revisit a tie after Back. On T1
 
 The T1 trace confirms that city 4 receives keys 7 and 2 in order. Three stale pops leave totals of 15, 24 and 24. Playback tests check the joining order and queue counts against CENG383_Prim.pptx, slides 43–52 and 56–66. T1 has 10 pops including 3 stale entries. T3 has 17 including 7 stale entries. The quiz tests check every option and reject an invalid index.
 
-Run node tests/run.mjs and node tests/lesson.mjs from the repository root.
+Run node tests/run.mjs, node tests/lesson.mjs and node tests/browser.js from the repository root.
 
 ## 6. Learner testing
 
@@ -191,15 +194,15 @@ Run node tests/run.mjs and node tests/lesson.mjs from the repository root.
 
 Recruit two people unfamiliar with MSTs. Record anonymous identifiers and prior knowledge. Ask each person to complete the six stages independently. Observe their first incorrect choice on T1 and ask them to explain the difference between the two tickets for city 4.
 
-Record the first attempt on each of the four Stage 6 questions. Ask what the learner would do if no road reached a remaining city. Record any help given separately from the answer.
+Record correct first attempts out of 11 and the number skipped. Ask what the learner would do if no road reached a remaining city. Record any help given separately from the answer.
 
 ### Learner A
 
-Prior experience, observed difficulty, first-attempt score out of four, explanation and suggested change are pending.
+Prior experience, observed difficulty, first-attempt score out of 11, explanation and suggested change are pending.
 
 ### Learner B
 
-Prior experience, observed difficulty, first-attempt score out of four, explanation and suggested change are pending.
+Prior experience, observed difficulty, first-attempt score out of 11, explanation and suggested change are pending.
 
 ### Follow-up
 
@@ -209,7 +212,7 @@ After each session document the change made, the observation that motivated it a
 
 ### Scope and evidence
 
-OpenAI Codex (GPT-6) generated the initial JavaScript implementation, tests, lesson text and report draft. The first request supplied the assignment and the division of work. Follow-up requests asked for measured results and clarified the scope. The prompt log in docs/log.md records the original wording and distinguishes automated checks from pending human review.
+OpenAI Codex (GPT-6) generated the initial JavaScript implementation, tests, lesson text and report draft. The first request supplied the assignment and the division of work. Follow-up requests asked for measured results and clarified the scope. The team log in docs/log.md links to Ceren-prompt-log.md and records the original wording and distinguishes automated checks from pending human review.
 
 ### Reviewing generated work
 
@@ -217,7 +220,7 @@ The course handout provides independent expected outputs for T1 through T10. The
 
 ### Evidence still needed
 
-Attach the full session export or link, Ceren's prompt entries and each member's review decisions. Select three strong and three weak prompts from the complete team log and explain the effect of each. Estimate the AI contribution after reviewing the final code and teaching text.
+Attach each member's session exports or links and review decisions. Select three strong and three weak prompts from the complete team log and explain the effect of each. Estimate the AI contribution after reviewing the final code and teaching text.
 
 ## 7. Working with AI (continued)
 
@@ -258,3 +261,19 @@ Personal text pending. Describe one step of Prim that changed your understanding
 Personal text pending. Describe a design choice, how a learner responded to it and one AI suggestion you accepted or revised.
 
 Each member should replace these prompts with half a page in their own words.
+
+## Appendix A. From the campus to a tree
+
+![Lesson 1](screens/lesson1.png)
+
+![Lesson 2](screens/lesson2.png)
+
+![Lesson 3](screens/lesson3.png)
+
+## Appendix A. Choosing and tracing links
+
+![Lesson 4](screens/lesson4.png)
+
+![Lesson 5](screens/lesson5.png)
+
+![Lesson 6](screens/lesson6.png)

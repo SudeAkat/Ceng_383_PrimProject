@@ -12,6 +12,10 @@
 | 9 | 2026-12-24 | Sude | OpenAI Codex GPT-6 | Prevent skipped choices | lesson.mjs de kullanıcı doğru düğümü seçmeden next yapabiliyor mu burda bi eksiklik var gibi geldi bana bi kontrol eder misin otomatik mod bozulmasın ama | Added a learner mode guard while keeping automatic playback as default | Sude identified a potential bypass | Reproduced on T1 and tested both modes | Session export pending |
 | 10 | 2026-12-24 | Sude | OpenAI Codex GPT-6 | Verify before publishing | şimdi bütün testleri tekrar çalıştır bi sorun yoksa raporu da güncelle commit ve push yap | Updated report and timed results | Sude requested a full test run before commit | 12 CLI cases and lesson suite passed | Session export pending |
 
+| 11 | 2026-12-24 | Sude | OpenAI Codex GPT-6 | Integrate the two branches | yapmaya başla bi | Connected the campus interface to core.mjs and lesson.mjs and combined tests | Sude requested integration after Ceren completed the interface | 13 CLI cases, recorder tests and six lessons in Chrome | Session export pending |
+
+See [Ceren's prompt log](../Ceren-prompt-log.md) for the interface sessions.
+
 ## P1
 
 Bu PDF benim algoritma ödevim ceren ile birlikte yapıyoruz ben algoritma kısmını Ceren arayüz kısmını yapacak  JavaScript kullanacağız aşağıda benim görevlerim var PDF'i incele ve görevlerime göre bu ödevi yapmaya başlayalım

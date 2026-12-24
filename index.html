@@ -1,0 +1,40 @@
+﻿<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campus Links · Learn Prim</title>
+<link rel="stylesheet" href="style.css">
+<header><div class="top">
+<strong><svg aria-hidden="true" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#5144cc"/><path d="M10 26L19 11L30 26H10" stroke="#fff" stroke-width="2" fill="none"/><g fill="white"><circle cx="10" cy="26" r="4"/><circle cx="19" cy="11" r="4"/></g><circle cx="30" cy="26" r="5" fill="#9ff1d7"/></svg>Campus Links</strong>
+<span class="course">CENG 383 &nbsp; / &nbsp; Prim&rsquo;s algorithm</span>
+<div class="progress"><label for="completion" id="count"></label><progress id="completion" max="6" value="0"></progress></div>
+</div></header>
+<main>
+<nav aria-label="Lessons"></nav>
+<button id="resultsLink" hidden>View results →</button>
+<section id="results" hidden aria-labelledby="finishTitle">
+  <div class="summary">
+    <div id="ring"><strong id="percent"></strong></div>
+    <div><small>6 of 6 lessons complete</small>
+      <h2 id="finishTitle" tabindex="-1">You completed Prim’s algorithm!</h2>
+      <p id="summaryText"></p>
+    </div>
+  </div>
+  <h3>First attempts by lesson</h3>
+  <p>Each check is worth one point. Review any lesson without changing your score.</p>
+  <div id="breakdown"></div>
+  <footer><button id="closeResults">← Back to lesson</button><button class="primary" id="restart">Start a new attempt</button></footer>
+</section>
+<div class="grid">
+<section class="learn"><div class="intro"><small id="tag"></small><h1 tabindex="-1"></h1><div id="lesson"></div>
+<div id="editor" hidden></div></div><div class="check"><div class="scoreHead"><small>Quick check</small><b id="lessonScore" role="status"></b></div><p id="scoreRule"></p>
+<div id="quiz"></div><p role="status" id="feedback"></p>
+<footer><button id="prev">← Previous</button><button class="primary" id="forward">Continue →</button></footer></div>
+</section>
+<div class="visual">
+<section class="board"><div id="bar"></div><div id="mapping" role="status"></div><div id="map"></div><div id="cycleWarning" role="alert"></div><div id="explore" role="status"></div><div id="legend"></div>
+<div id="controls"></div><p id="note" aria-live="polite"></p></section>
+<section id="details"></section>
+</div></div></main>
+<script type="module" src="app.js"></script>
+</html>

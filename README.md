@@ -1,56 +1,54 @@
-# Ceng_383_PrimProject
-An interactive educational app for Prim's Algorithm and Minimum Spanning Trees.
+# Campus Links | CENG383
 
-Sude Akat develops the algorithm and tests. Ceren develops the interface.
-This branch contains the core and classroom API. The visual interface is pending.
-Install Node.js (tested on Windows with v26.15.1). No npm packages are required.
-Run these commands from the repository root.
+Sude Akat developed the Prim core, recorder and algorithm tests. Ceren developed the six lessons, interface and browser tests. See [the report](docs/report.pdf), [Sude's log](docs/log.md) and [Ceren's log](Ceren-prompt-log.md).
+
+## Run on Windows
+
+Install Node.js (tested with v26.15.1) and Google Chrome. No npm dependencies are required.
+From the project root run one command and open [Campus Links](http://127.0.0.1:3830/) in Chrome.
+
+```powershell
+node server.js
+```
+
+Keep the terminal open and use Ctrl+C to stop. The local server supplies ES modules over HTTP.
+Complete or skip each check to unlock the next lesson. Select cable costs in lesson 3.
+In lesson 5 choose Pick vertices to answer on the map. Back restores the previous decision.
+Lesson 6 shows the live Prim source and stale pops. Its four extra practice questions are ungraded.
+
+## Test
 
 ```powershell
 node prim.mjs tests/T1.txt
 node tests/run.mjs
 node tests/lesson.mjs
+node tests/browser.js
 ```
 
-The first command prints `weight 24 edges 6 connected yes`. Omit the filename to read stdin.
-Use a first line of n m followed by m undirected edges u v w, numbered from 0.
-The second command generates T9 and T10 locally, checks all 12 outputs and writes
-[results](tests/results.txt) after all checks pass. Each time in milliseconds includes
-Node startup, input reading and computation, excluding graph generation. T10 must take
-less than 5000 ms. Rerunning replaces the previous timings.
-The third command checks step playback and choices.
+The CLI accepts a filename or stdin. Use n m followed by m lines u v w with zero-based endpoints.
+The first command prints `weight 24 edges 6 connected yes`. The second regenerates T9 and T10,
+checks T1?T12 and Ceren's graph, and replaces [timed results](tests/results.txt) when all pass.
+Times include Node startup and reading the graph, excluding generation. T10 must finish under 5000 ms.
+The third command checks playback and quiz logic. The last runs all six lessons on a temporary local
+server in headless Chrome, falling back to Edge. Set the CHROME environment variable to override the path.
 
-## Browser integration
+## Integration
 
-Use unbundled ES modules over HTTP. Adjust paths relative to the importing module.
-
-```js
-import { parseGraph } from "./core.mjs";
-import { createLesson, code, stage6 } from "./lesson.mjs";
-const graph = parseGraph(await (await fetch("./tests/T1.txt")).text());
-const lesson = createLesson(graph, 0);
-console.log(lesson.current, code, stage6);
-```
-
-The default mode is automatic. For learner-driven playback use
-`createLesson(graph, 0, { mode: "learner" })`. Set `nextButton.disabled = lesson.requiresChoice`
-on each render. In this mode Next stays on every choose frame, including after Back,
-until a correct choice advances the lesson. Render immediately after choose without calling next.
-
-Bind Back and Next to `lesson.back()` and `lesson.next()`. Render `lesson.current`
-after each action. Use tree and candidates as edge objects, inTree and key as arrays
-indexed by city, and queue as sorted tickets including old entries. Display Infinity as ∞.
-Highlight the inclusive 1-based lines range in code. At choose, call
-`lesson.choose(vertexNumber)` and display its message. Wrong picks leave the frame unchanged.
-The first choice in each component is its assigned root. A valid choice advances to add.
-At done, show the total weight. Treat graph and frames as read-only and recreate the lesson
-after edits. Use small graphs for playback. Use prim(graph, start) for large inputs.
-Stage 6 sections pair event names with explanations. Import `checkQuiz` from lesson.mjs
-and call `checkQuiz(questionIndex, optionIndex)` for zero-based indices. Display the
-returned `message` and use `ok` to indicate correctness.
+Both the UI and CLI import core.mjs. In app.js each completed queue removal groups the add and update
+snapshots from lesson.mjs. Lesson 5 skips stale frames. Lesson 6 displays them. A manual click uses
+the recorder's choose method before advancing. The start selector supplies the initial vertex.
+Use prim directly for large graphs. Full playback is intended for small classroom graphs.
 
 ## Credits
 
-Course handout Appendix A supplies T1–T8 and generation rules for T9–T10.
-OpenAI Codex (GPT-6) generated the initial core, lesson module, tests and draft documentation.
-See [process log](docs/log.md) and [report draft](docs/report.md).
+The CENG383 project handout supplies T1?T8 and generation rules for T9?T10. Course notes are cited
+in the report and [interface notes](Ceren-report.md). OpenAI Codex (GPT-6) assisted with JavaScript,
+HTML/CSS, tests, lesson text, integration and documentation.
+
+## Custom practice
+In lesson 5 expand **Build your own graph**. Choose 2–7 vertices and enter one cost per undirected pair. Blank removes a link. Use integers from −99 to 99. Run Prim requires a connected graph. Campus map returns to the example. Custom edits last only within the lesson.
+
+Try four vertices with AB = 1, AC = 1 and AD = 2. Start at A and select Pick vertices. Both B and C are valid. Choose C, go Back and try B. Both runs should cost 4. Use Tab or Shift+Tab to move, Enter or Space to activate buttons and arrow keys on selects.
+
+## Quick Check scores
+The final score is round(100 × correct first attempts / 11). Each check has equal weight. Five lessons each have two questions. Lesson 3 scores the first Check my tree submission. Edits before submission are free. Choose Skip question or Skip activity to move on without answering. Skipping an unanswered check earns zero. A prior first answer stays recorded. Results open after all six lessons and show the score out of 100 and the number of correct first attempts. Review keeps the original scores. Starting a new attempt or reloading the page clears this session.

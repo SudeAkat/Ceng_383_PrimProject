@@ -4,6 +4,8 @@ const escape = text => text.replaceAll("&","&amp;").replaceAll("<","&lt;").repla
 const pages = source.slice(source.indexOf("## 1.")).trim().split(/\n\n(?=## (?!2\. The learner's path\n))/);
 const html = pages.map((page,index) => {
   const content = page.split(/\n\n(?=(?:[^`]*```[^`]*```)*[^`]*$)/).map(block => {
+    const shot = block.match(/^!\[Lesson ([1-6])\]\(screens\/lesson\1\.png\)$/);
+    if (shot) return '<figure><img src="screens/lesson'+shot[1]+'.png" alt="Lesson '+shot[1]+'"><figcaption>Lesson '+shot[1]+'</figcaption></figure>';
     if (block.startsWith("## ")) return "<h1>"+escape(block.slice(3))+"</h1>";
     if (block.startsWith("### ")) return "<h2>"+escape(block.slice(4))+"</h2>";
     if (block.startsWith("```")) return "<pre>"+escape(block.slice(4,-4))+"</pre>";
@@ -21,5 +23,6 @@ header{border-bottom:3px solid;padding-bottom:10px}span{float:right}
 footer{position:absolute;bottom:11mm;left:19mm;right:19mm;border-top:1px solid;padding-top:8px}
 h1{font-size:21pt;line-height:1.13;margin:19px 0}h2{font-size:13pt;color:#08665e;margin:18px 0 7px}
 p{margin:0 0 12px}pre{border-left:3px solid #08665e;background:#eef6f5;padding:10px;font:9pt/1.27 Consolas,monospace;white-space:pre-wrap}
+figure{margin:0 0 2mm;display:flex;align-items:center;gap:5mm}figure img{height:75mm;border:1px solid #cdd8df}figcaption{color:#08665e;font-weight:bold}
 @media print{body{background:white;print-color-adjust:exact}}
 </style>${html}`);
