@@ -11,6 +11,32 @@ function advance(l, event) {
   }
   return l.current;
 }
+const learner = createLesson(graph(1), 0, { mode: "learner" });
+const rootChoice = learner.next();
+assert.equal(learner.requiresChoice, true);
+assert.equal(learner.next(), rootChoice);
+assert.equal(learner.choose(0).ok, true);
+assert.equal(learner.requiresChoice, false);
+const decision = advance(learner, "choose");
+assert.equal(learner.next(), decision);
+assert.equal(learner.choose(1).ok, false);
+assert.equal(learner.next(), decision);
+assert.equal(learner.choose(2).ok, true);
+assert.equal(learner.current.event, "add");
+assert.equal(learner.current.vertex, 2);
+const revisited = learner.back();
+assert.equal(learner.next(), revisited);
+for (const v of [2,1,3,4,5,6]) {
+  advance(learner, "choose");
+  assert.equal(learner.choose(v).ok, true);
+}
+assert.equal(advance(learner, "done").weight, 24);
+const auto = createLesson(graph(1), 0, { mode: "auto" });
+assert.equal(auto.next().event, "choose");
+assert.equal(auto.requiresChoice, false);
+assert.equal(auto.next().event, "add");
+assert.equal(advance(auto, "done").weight, 24);
+
 const l = createLesson(graph(7));
 advance(l, "choose");
 l.next();

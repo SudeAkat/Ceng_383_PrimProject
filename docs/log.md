@@ -1,5 +1,4 @@
 # Prompt log
-
 | # | Date | Member | Tool and model | Goal | Exact prompt | AI output | Member decision and reason | Checks | Evidence |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | 2026-12-24 | Sude | OpenAI Codex GPT-6 | Start algorithm tasks from PDF | [P1](#p1) | Core, CLI, tests, playback, Stage 6, documentation | Pending Sude's review | Codex ran both suites. Human checks pending | Full chat export or link pending |
@@ -9,6 +8,9 @@
 | 5 | 2026-12-24 | Sude | OpenAI Codex GPT-6 | Course comparison | Six course attachments, no additional prompt text | Checked quiz, clarified key, added lecture trace tests | Human review pending | T1 and T3 compared with Prim slides | Session export pending |
 | 6 | 2026-12-24 | Sude | OpenAI Codex GPT-6 | Investigate an untracked PDF | git status yaptığımda project_requirements.pdf untracked görünüyor gitignore dosyasında bir eksiklik var sanırım kontrol eder misin | Added /project_requirements.pdf to .gitignore | Sude spotted the untracked file while running git status and flagged the missing rule | Codex confirmed the file was untracked before the fix and ignored afterwards | Session export pending |
 | 7 | 2026-12-24 | Sude | OpenAI Codex GPT-6 | Document and verify the fix | Bu hatayı benim git status ile fark ettiğimi prompt loga ekle düzeltmeyi kontrol et commit ve push yap. | Recorded Sude's finding and checked the rule | Sude requested verification before committing | git check-ignore, git status and git ls-files | Session export pending |
+| 8 | 2026-12-24 | Sude | OpenAI Codex GPT-6 | Preserve performance measurements | Testlerin çalışma süreleri terminalde görünüyor ama results.txt dosyasına kaydedilmiyor özellikle T10 performansını kanıtlamak için süreleri de kaydetmemiz gerekmiyor mu | Reused the timed terminal line in results.txt | Sude noticed missing timings in the saved evidence | Compared all 12 lines with terminal output and checked the standalone CLI | Session export pending |
+| 9 | 2026-12-24 | Sude | OpenAI Codex GPT-6 | Prevent skipped choices | lesson.mjs de kullanıcı doğru düğümü seçmeden next yapabiliyor mu burda bi eksiklik var gibi geldi bana bi kontrol eder misin otomatik mod bozulmasın ama | Added a learner mode guard while keeping automatic playback as default | Sude identified a potential bypass | Reproduced on T1 and tested both modes | Session export pending |
+| 10 | 2026-12-24 | Sude | OpenAI Codex GPT-6 | Verify before publishing | şimdi bütün testleri tekrar çalıştır bi sorun yoksa raporu da güncelle commit ve push yap | Updated report and timed results | Sude requested a full test run before commit | 12 CLI cases and lesson suite passed | Session export pending |
 
 ## P1
 

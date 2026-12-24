@@ -28,9 +28,10 @@ const results = expected.map(([weight, edges, connected = "yes"], i) => {
   const output = execFileSync(process.execPath, ["prim.mjs", "tests/" + test + ".txt"],
     { encoding: "utf8" }).trim();
   const ms = performance.now() - start;
-  console.log(test, output, ms.toFixed(1), "ms");
+  const line = [test, output, ms.toFixed(1), "ms"].join(" ");
+  console.log(line);
   assert.equal(output, ["weight", weight, "edges", edges, "connected", connected].join(" "));
   if (test === "T10") assert.ok(ms < 5000, "T10 exceeded time limit");
-  return test + " " + output;
+  return line;
 });
 writeFileSync("tests/results.txt", results.join("\n") + "\n");

@@ -15,7 +15,10 @@ node tests/lesson.mjs
 The first command prints `weight 24 edges 6 connected yes`. Omit the filename to read stdin.
 Use a first line of n m followed by m undirected edges u v w, numbered from 0.
 The second command generates T9 and T10 locally, checks all 12 outputs and writes
-[results](tests/results.txt). The third checks step playback and choices.
+[results](tests/results.txt) after all checks pass. Each time in milliseconds includes
+Node startup, input reading and computation, excluding graph generation. T10 must take
+less than 5000 ms. Rerunning replaces the previous timings.
+The third command checks step playback and choices.
 
 ## Browser integration
 
@@ -28,6 +31,11 @@ const graph = parseGraph(await (await fetch("./tests/T1.txt")).text());
 const lesson = createLesson(graph, 0);
 console.log(lesson.current, code, stage6);
 ```
+
+The default mode is automatic. For learner-driven playback use
+`createLesson(graph, 0, { mode: "learner" })`. Set `nextButton.disabled = lesson.requiresChoice`
+on each render. In this mode Next stays on every choose frame, including after Back,
+until a correct choice advances the lesson. Render immediately after choose without calling next.
 
 Bind Back and Next to `lesson.back()` and `lesson.next()`. Render `lesson.current`
 after each action. Use tree and candidates as edge objects, inTree and key as arrays

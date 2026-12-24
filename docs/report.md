@@ -62,7 +62,7 @@ Each snapshot contains the included cities, selected roads, crossing roads, curr
 
 ### Moving through the lesson
 
-Back and Next change the current frame. If the learner goes back and chooses a different tied city, the recorder replays the saved choices and rebuilds the remaining steps. This costs more than a single heap operation but keeps the selected path consistent on small examples.
+Automatic mode advances with Next alone. In learner mode, Next pauses at every choice, even after Back. A valid answer advances directly to the next frame. The interface can read requiresChoice to disable Next. If the learner goes back and chooses a different tied city, the recorder replays the saved choices and rebuilds the remaining steps. This costs more than a single heap operation but keeps the selected path consistent on small examples.
 
 The code panel can read the source of prim directly. Each frame supplies a one-based line range. This design assumes unminified source. A source change can affect these ranges, so the playback tests check range bounds and root highlighting.
 
@@ -153,22 +153,22 @@ function prim(graph, start = 0, record) {
 ## 5. Testing
 
 The CLI runner checks the exact output against Appendix A and verifies the generated
-edge counts. One measured T10 run took 204.3 ms including Node startup and input
-parsing, excluding generation (Windows, Node v26.15.1). Timings vary by machine.
+edge counts. One measured T10 run took 218.6 ms (limit 5000 ms) including Node startup and input
+parsing, excluding generation (Windows, Node v26.15.1). The runner writes identical timed results to the terminal and tests/results.txt. Timings vary by machine.
 
 ```
-T1 weight 24 edges 6 connected yes
-T2 weight 17 edges 4 connected yes
-T3 weight 55 edges 9 connected yes
-T4 weight 15 edges 4 connected yes
-T5 weight 0 edges 0 connected yes
-T6 weight 12 edges 4 connected no
-T7 weight 3 edges 3 connected yes
-T8 weight -3 edges 3 connected yes
-T9 weight 6995 edges 999 connected yes
-T10 weight 26733205 edges 99999 connected yes
-T11 weight 6 edges 2 connected no
-T12 weight 1 edges 2 connected yes
+T1 weight 24 edges 6 connected yes 48.2 ms
+T2 weight 17 edges 4 connected yes 45.3 ms
+T3 weight 55 edges 9 connected yes 43.9 ms
+T4 weight 15 edges 4 connected yes 47.8 ms
+T5 weight 0 edges 0 connected yes 45.0 ms
+T6 weight 12 edges 4 connected no 47.8 ms
+T7 weight 3 edges 3 connected yes 42.2 ms
+T8 weight -3 edges 3 connected yes 40.6 ms
+T9 weight 6995 edges 999 connected yes 54.7 ms
+T10 weight 26733205 edges 99999 connected yes 218.6 ms
+T11 weight 6 edges 2 connected no 39.9 ms
+T12 weight 1 edges 2 connected yes 41.8 ms
 ```
 
 T11 isolates the starting vertex and the last vertex. The middle component costs
@@ -177,7 +177,7 @@ T12 includes a negative self-loop and parallel roads. The loop cannot connect
 cities. The cheaper parallel road and the final link cost −2 + 3 = 1.
 
 Playback tests compare all possible starting vertices on the ten small inputs,
-check stale tickets, reject invalid choices, and revisit a tie after Back.
+check stale tickets, reject invalid choices, and revisit a tie after Back. On T1, Next stayed on the decision after a wrong answer in learner mode. Both modes finished at weight 24.
 
 ### Teaching checks
 
@@ -240,6 +240,12 @@ After choosing 3 on T7 and going Back, Codex observed “1 !== 3” in the new r
 The recorder had stored the heap's default vertex even when replaying a learner choice.
 It now stores the chosen vertex when available. The test goes back, verifies 3, picks 2
 instead and finishes at weight 3. Both fixes passed node tests/lesson.mjs.
+
+### Review by Sude
+
+Sude spotted the untracked handout in git status. Codex added a root-specific ignore rule and verified that the report remained tracked. Sude also noticed that the saved results omitted timings. The test runner now saves each printed line, including elapsed time.
+
+Sude questioned whether Next could bypass a wrong choice. Codex reproduced this on T1. The previous recorder rejected vertex 1 but still advanced on Next. The learner mode guard now requires a valid choice. Separate tests preserve automatic playback.
 
 ## 8. Reflection
 

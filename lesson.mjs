@@ -19,7 +19,8 @@ function linesFor(event) {
 }
 
 // Replay only small classroom graphs. A new choice replaces the future after Back.
-export function createLesson(graph, start = 0) {
+export function createLesson(graph, start = 0, { mode = "auto" } = {}) {
+  if (mode !== "auto" && mode !== "learner") throw new RangeError("Invalid lesson mode");
   let index = 0;
   const choices = [];
   function replay() {
@@ -42,9 +43,14 @@ export function createLesson(graph, start = 0) {
   }
 
   let steps = replay();
+  const requiresChoice = () => mode === "learner" && steps[index].event === "choose";
   return {
     get current() { return steps[index]; },
-    next() { return steps[index = Math.min(index + 1, steps.length - 1)]; },
+    get requiresChoice() { return requiresChoice(); },
+    next() {
+      if (!requiresChoice() && index < steps.length - 1) index++;
+      return steps[index];
+    },
     back() { return steps[index = Math.max(index - 1, 0)]; },
     choose(v) {
       const s = steps[index];
