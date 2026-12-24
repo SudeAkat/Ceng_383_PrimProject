@@ -38,7 +38,15 @@ On T1, city 4 joins for 2. When the old ticket for 7 appears, the total stays at
 
 The four questions check priority order, an obsolete ticket, an improved key and a disconnected graph. The correct actions are to choose C at cost 3 over B at 8, skip the ticket for an included city, push the improved cost of 2, and start a new tree when no crossing road remains.
 
-Draft status. Add screenshots for stages 5 and 6 and verify the wording against the course slides.
+Draft status. Add screenshots for stages 5 and 6. The course comparison below covers the current lesson module.
+
+### Course material review
+
+Codex compared the graph representation with CENG383_Intro_to_Graphs.pptx, slides 38–41, and the tree and cut definitions with CENG383_Algorithms_Kruskal.pdf, pp. 3–6. CENG383_Prim.pptx, slides 6–17, supports the campus example and the whole-tree rule.
+
+For question 1, the minimum key goes first (Prim slides 41–42). For questions 2 and 3, the campus trace in CENG383_Algorithms_Prim.pdf, p. 15, shows the new ticket and the skipped old one. Question 4 follows exercise E8 on pp. 18–19. The heap implementation restarts when its queue empties. All four answers agree with the notes.
+
+The updated lesson counts one road per offer (Prim notes, p. 5). Dijkstra adds the distance already travelled (CENG383_Shortest_Paths_From_BFS_to_Dijkstra_FinalVersion.pptx, slide 64). The team still needs to review the final interface text.
 
 ## 3. Design decisions
 
@@ -145,7 +153,7 @@ function prim(graph, start = 0, record) {
 ## 5. Testing
 
 The CLI runner checks the exact output against Appendix A and verifies the generated
-edge counts. The last measured T10 run took 204.3 ms including Node startup and input
+edge counts. One measured T10 run took 204.3 ms including Node startup and input
 parsing, excluding generation (Windows, Node v26.15.1). Timings vary by machine.
 
 ```
@@ -173,7 +181,7 @@ check stale tickets, reject invalid choices, and revisit a tie after Back.
 
 ### Teaching checks
 
-The T1 trace confirms that city 4 receives keys 7 and 2 in order. The three stale pops for cities 4, 5 and 6 leave totals of 15, 24 and 24. The quiz tests check every option and reject an invalid index. These checks cover implementation behaviour. A lecture-note review is still pending.
+The T1 trace confirms that city 4 receives keys 7 and 2 in order. Three stale pops leave totals of 15, 24 and 24. Playback tests check the joining order and queue counts against CENG383_Prim.pptx, slides 43–52 and 56–66. T1 has 10 pops including 3 stale entries. T3 has 17 including 7 stale entries. The quiz tests check every option and reject an invalid index.
 
 Run node tests/run.mjs and node tests/lesson.mjs from the repository root.
 

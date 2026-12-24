@@ -7,6 +7,8 @@
 | 3 | 2026-12-24 | Sude | OpenAI Codex GPT-6 | Clarify scope | sunum ve demo videosu çekmicez | Updated work plan | Sude excluded presentation and demo | Compared with handout | Session export pending |
 | 4 | 2026-12-24 | Sude | OpenAI Codex GPT-6 | Continue report and implementation | rapor hazırlicaz ama sunmicaz demo da yok şimdi kalanları yapalım | Report, quiz, playback fixes | Review pending | Codex ran T1 trace, T7 replay, both suites | Session export pending |
 
+| 5 | 2026-12-24 | Sude | OpenAI Codex GPT-6 | Course comparison | Six course attachments, no additional prompt text | Checked quiz, clarified key, added lecture trace tests | Human review pending | T1 and T3 compared with Prim slides | Session export pending |
+
 ## P1
 
 Bu PDF benim algoritma ödevim ceren ile birlikte yapıyoruz ben algoritma kısmını Ceren arayüz kısmını yapacak  JavaScript kullanacağız aşağıda benim görevlerim var PDF'i incele ve görevlerime göre bu ödevi yapmaya başlayalım

@@ -69,4 +69,25 @@ for (const [index, answer] of [1,0,1,0].entries()) {
     assert.equal(checkQuiz(index, choice).ok, choice === answer);
 }
 assert.throws(() => checkQuiz(0, -1), RangeError);
+// CENG383_Prim slides 43–52 and 56–66. Check the queue operations as well as the result.
+for (const [id, order, pops, stale] of [
+  [1, [0,2,1,3,4,5,6], 10, 3],
+  [3, [0,2,3,1,4,5,6,7,9,8], 17, 7]
+]) {
+  const lesson = createLesson(graph(id));
+  const joined = [];
+  let pushes = 0, skips = 0;
+  while (lesson.current.event !== "done") {
+    const { event, vertex } = lesson.current;
+    if (event === "root" || event === "update") pushes++;
+    if (event === "add") joined.push(vertex);
+    if (event === "stale") skips++;
+    lesson.next();
+  }
+  assert.deepEqual(joined, order);
+  assert.equal(pushes, pops);
+  assert.equal(joined.length + skips, pops);
+  assert.equal(skips, stale);
+  assert.equal(lesson.current.queue.length, 0);
+}
 console.log("Lesson tests passed");

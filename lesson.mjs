@@ -70,7 +70,7 @@ export const stage6 = {
   title: "How does the program find the cheapest road?",
   sections: [
     ["root", "Start with a free first city. The other cities have key ∞ until we find a road to them."],
-    ["update", "A key is the cheapest known single road from the tree to a city outside. Push a new (key, city) ticket whenever that cost drops."],
+    ["update", "A key is the cost of the cheapest known road from the tree to an outside city. Count just that road. If reaching its starting city cost 6 and the new road costs 2, the offer is 2. Push a new (key, city) ticket whenever the key drops."],
     ["choose", "The priority queue gives us a lowest-cost ticket first. A binary heap keeps a minimum at its top. Equal cheapest roads are both valid."],
     ["add", "Mark the city as included. Add the road saved for it and count its cost once."],
     ["stale", "An old ticket can still turn up. Skip it if the city is included or its key has changed. On T1 watch city 4 improve from 7 to 2 after city 3 joins."],
