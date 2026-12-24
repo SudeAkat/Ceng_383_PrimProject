@@ -1,0 +1,7 @@
+Core = preview.js
+T6 PASS  weight 12  edges 4  connected no  62.7 ms
+T7 PASS  weight 3  edges 3  connected yes  52.5 ms
+T8 PASS  weight -3  edges 3  connected yes  52.8 ms
+T9 PASS  weight 6995  edges 999  connected yes  59.0 ms
+T10 PASS  weight 26733205  edges 99999  connected yes  282.4 ms
+Ceren PASS  weight 26  edges 4  connected yes  50.4 ms
