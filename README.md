@@ -22,3 +22,6 @@ The CENG 383 Project II handout supplied the campus graph, T6–T8, the generato
 In lesson 5 expand **Build your own graph**. Choose 2–7 vertices and enter one cost per undirected pair. Blank removes a link. Use integers from −99 to 99. Run Prim requires a connected graph. Campus map returns to the example. Custom edits last only within the lesson.
 
 Try four vertices with AB = 1, AC = 1 and AD = 2. Start at A and select Pick vertices. Both B and C are valid. Choose C, go Back and try B. Both runs should cost 4. Use Tab or Shift+Tab to move, Enter or Space to activate buttons and arrow keys on selects.
+
+## Quick Check scores
+The final score is round(100 × correct first attempts / 11). Each check has equal weight. Five lessons each have two questions. Lesson 3 scores the first Check my tree submission. Edits before submission are free. Choose Skip question or Skip activity to move on without answering. Skipping an unanswered check earns zero. A prior first answer stays recorded. Results open after all six lessons and show the score out of 100 and the number of correct first attempts. Review keeps the original scores. Starting a new attempt or reloading the page clears this session.

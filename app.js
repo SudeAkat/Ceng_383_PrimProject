@@ -1,12 +1,12 @@
 ﻿const $=id=>document.getElementById(id)
 const nameOf=i=>'ABCDEFG'[i]
-const campusPoints=[[65,164],[195,52],[195,266],[366,52],[366,266],[525,64],[525,266]]
+const campusPoints=[[65,164],[195,52],[195,266],[366,52],[366,266],[525,52],[525,266]]
 const campusRoads=[[0,1,4],[0,2,3],[1,2,5],[1,3,6],[2,4,7],[3,4,2],[3,5,9],[4,5,8],[4,6,10],[5,6,1],[1,4,11]]
 let points=campusPoints, roads=campusRoads
 const pair=([a,b])=>nameOf(a)+nameOf(b)
 const optimum=prim(7,roads).weight
 const lessons=[
- ['Graphs','Connect the campus','Imagine seven buildings. Each line is a possible cable route. Follow the lines from A with your finger.<p>A building is a <b>vertex</b>. A route is an <b>edge</b>. Together they form a <b>graph</b>. Here every route works both ways.</p>',
+ ['Graphs','Connect the campus','Imagine seven buildings. Each line is a possible cable route. Follow the lines from A with your finger.<p>A building is a <b>vertex</b>. A route is an <b>edge</b>. Together they form a <b>graph</b>. Here every route works both ways. Two vertices are <b>neighbours</b> if they share an edge. A <b>path</b> can pass through other vertices without repeating a vertex.</p>',
  'Which buildings connect directly to A?', ['B and C','Only B','B, C and D'],0,'Trace each line that touches A. Getting to D requires another building along the way.'],
  ['Trees','Pay for each link','The number on a route is its cost, called its <b>weight</b>. AB and AC together cost 4 + 3 = 7.<p>Adding BC closes a loop A–B–C–A, called a <b>cycle</b>. A <b>spanning tree</b> reaches every building without cycles. Starting with one building, each new link brings in one more, so n buildings need n − 1 links.</p>',
  'How many links does a tree on this campus need?', ['5','6','7'],1,'Start with A and count the other buildings. Each needs one link to join.'],
@@ -35,29 +35,110 @@ function button(parent,label,action,disabled=false){
   parent.append(b)
   return b
 }
+const attempts=lessons.map(()=>new Map())
+const capacity=i=>i===2?1:2
+const score=i=>[...attempts[i].values()].filter(Boolean).length
+const topics=[
+  ['Direct neighbours','Paths versus edges'],
+  ['Counting tree edges','Cycles and connectivity'],
+  ['Building a minimum spanning tree'],
+  ['Edges leaving the tree','Choosing from the whole tree'],
+  ['Total tree cost','Keys versus path costs'],
+  ['Skipping stale entries','Avoiding duplicate costs']
+]
+function showLessonScore(){
+  $('lessonScore').textContent=score(stage)+' / '+capacity(stage)+' correct'
+  $('scoreRule').textContent=stage===2
+    ? 'Only your first “Check my tree” submission counts toward your score out of 100. You can skip for zero points.'
+    : 'Each check counts equally toward your score out of 100. Only first answers count. Retry for practice or skip for zero points.'
+}
+// null marks an unanswered check that was explicitly skipped.
+function recordAnswer(id,ok){
+  if(!attempts[stage].has(id))attempts[stage].set(id,ok)
+  showLessonScore()
+}
+function setResultsVisible(visible){
+  $('results').hidden=!visible
+  document.querySelector('.grid').hidden=visible
+  $('resultsLink').hidden=visible || passed.size!==lessons.length
+}
+function showResults(){
+  if(passed.size!==lessons.length)return
+  const earned=lessons.reduce((sum,_,i)=>sum+score(i),0)
+  const possible=lessons.reduce((sum,_,i)=>sum+capacity(i),0)
+  const percent=Math.round(100*earned/possible)
+  $('percent').textContent=percent+'/100'
+  $('ring').style.setProperty('--filled',percent+'%')
+  const skipped=attempts.reduce((sum,row)=>sum+[...row.values()].filter(v=>v===null).length,0)
+  $('summaryText').textContent=earned+' of '+possible+' correct on the first try. '+(earned===possible?'Every check was correct on your first attempt!':skipped+' skipped · '+(possible-earned-skipped)+' incorrect on the first try.')
+  $('breakdown').replaceChildren()
+  lessons.forEach(([title],i)=>{
+    const row=document.createElement('div')
+    const text=document.createElement('div')
+    const heading=document.createElement('b')
+    heading.textContent=(i+1)+'. '+title+' · '+score(i)+' / '+capacity(i)+' correct'
+    const missed=topics[i].flatMap((topic,j)=>{
+      const result=attempts[i].get(j)
+      return result===true?[]:[(result===null?'Skipped — ':'Review — ')+topic]
+    })
+    text.append(heading,missed.length?missed.join(' · '):'All correct on the first try')
+    row.append(text)
+    const review=button(row,'Review',()=>openLesson(i))
+    review.setAttribute('aria-label','Review '+title)
+    $('breakdown').append(row)
+  })
+  setResultsVisible(true)
+  $('finishTitle').focus()
+  $('results').scrollIntoView({block:'start'})
+}
+$('resultsLink').onclick=showResults
+$('closeResults').onclick=()=>{
+  setResultsVisible(false)
+  $('resultsLink').focus()
+}
+$('restart').onclick=()=>{
+  if(!confirm('Clear your scores and start again from lesson 1?'))return
+  passed.clear()
+  chosen.clear()
+  attempts.forEach(record=>record.clear())
+  unlocked=0
+  openLesson(0)
+}
 function check(ok,msg){
+  if(stage===2)recordAnswer(0,ok)
+  const firstPass=!passed.has(stage)
+  $('feedback').className=ok?'success':'retry'
   $('feedback').textContent=msg
   if(ok){
     passed.add(stage)
     unlocked=Math.max(unlocked,Math.min(5,stage+1))
     navigation()
+    if(firstPass && passed.size===lessons.length)showResults()
   }
 }
 function navigation(){
   const nav=document.querySelector('nav')
   nav.replaceChildren()
+  $('completion').value=passed.size
+  $('count').textContent=passed.size+' of 6 complete'
   lessons.forEach(([title],i)=>{
-    const b=button(nav,(i+1)+'  '+title,()=>openLesson(i),i>unlocked)
+    const b=button(nav,title,()=>openLesson(i),i>unlocked)
+    const badge=document.createElement('span')
+    badge.textContent=passed.has(i)?'\u2713':i+1
+    b.prepend(badge)
+    if(passed.has(i))b.className='done'
     if(i===stage)b.setAttribute('aria-current','step')
   })
   $('prev').disabled=!stage
   $('forward').disabled=!passed.has(stage)
-  $('forward').textContent=stage===5?'Review from start':'Continue →'
+  $('forward').textContent=stage===5?'View results →':'Continue →'
 }
 $('prev').onclick=()=>openLesson(stage-1)
-$('forward').onclick=()=>openLesson((stage+1)%6)
+$('forward').onclick=()=>stage===5?showResults():openLesson(stage+1)
 function openLesson(i){
   stage=i
+  setResultsVisible(false)
+  showLessonScore()
   points=campusPoints
   roads=campusRoads
   $('editor').hidden=i!==4
@@ -87,23 +168,179 @@ function quiz(){
       const extra=total()-optimum
       check(!extra,extra?'Connected! You can still save '+extra+'. Try adding a cheap route and removing the most expensive link on its loop.':'Minimum reached! Your six links cost '+optimum+'.')
     })
+    button(q,'Skip activity →',()=>{
+      recordAnswer(0,null)
+      check(true,'Activity skipped. You can continue or practise building a tree.')
+    }).className='skip'
     return
   }
   if(stage>=4 && step<frames.length-1){
-    q.textContent='Finish the walkthrough to unlock the question.'
+    q.textContent='Finish the walkthrough to unlock both questions.'
     return
   }
-  q.textContent=question
-  answers.forEach((a,i)=>button(q,a,()=>check(i===correct,(i===correct?'Correct! ':'Try again. ')+why)))
+  const statements={
+    0:['A and D are neighbours because you can travel from A to D through B.',false,
+      'A–B–D is a path of two edges. Neighbours share one edge, and there is no AD edge.',
+      'Select A. Does a highlighted edge reach D directly?'],
+    1:['Six links on seven buildings always form a spanning tree.',false,
+      'AB, AC, BC, BD, DE and EF make six links, but ABC is a cycle and G is isolated.',
+      'Imagine that three links form a triangle. Can the other three reach all four remaining buildings?'],
+    3:['After AC, Prim can choose AB even though C joined most recently.',true,
+      'A is still in the tree. AB costs 4, less than CB (5) or CE (7).',
+      'Compare all the dashed edges leaving A or C. Which one costs the least?'],
+    4:['On the campus map, start at A and add AC (3). The key of E is now 10 because the path A–C–E costs 3 + 7.',false,
+      'AC is already paid for. Only CE would bring E into the tree, so its key is 7.',
+      'The tree already contains A and C. How much would you pay just to attach E?'],
+    5:['On the campus map starting at A, popping (7, E) after E joined for 2 leaves the total unchanged.',true,
+      'E already joined via DE. The old offer from C is stale, so the program skips it.',
+      'Check whether E is already in the tree before adding the cost of another offer.']
+  }
+  const [claim,truth,explanation,hint]=statements[stage]
+  const finished=new Set()
+  let skippedAny=false
+  function finish(id){
+    finished.add(id)
+    if(finished.size===2)check(true,skippedAny?'Quick check finished. You can review skipped questions later.':'Both answers are correct.')
+  }
+  function ask(title,prompt,choices,key,reason,clue){
+    const id=choices.length===2?1:0
+    const box=document.createElement('fieldset')
+    const caption=document.createElement('legend')
+    caption.textContent=title
+    const options=document.createElement('div')
+    if(choices.length===2)options.className='binary'
+    box.append(caption,prompt,options)
+    const response=document.createElement('div')
+    response.setAttribute('role','status')
+    choices.forEach((text,i)=>{
+      const option=button(options,text,()=>{
+        const ok=i===key
+        recordAnswer(id,ok)
+        for(const other of options.querySelectorAll('button')){
+          other.className=''
+          other.setAttribute('aria-pressed',other===option)
+          if(ok)other.disabled=true
+        }
+        option.className=ok?'success':'retry'
+        response.className='answer '+option.className
+        response.textContent=ok?'Correct! '+reason:'Try again. '+clue
+        if(ok){
+          skip.remove()
+          finish(id)
+        }
+      })
+      option.setAttribute('aria-pressed','false')
+      if(choices.length>2)option.dataset.letter='ABC'[i]
+    })
+    const skip=button(box,'Skip question →',()=>{
+      recordAnswer(id,null)
+      skippedAny=true
+      for(const other of options.querySelectorAll('button'))other.disabled=true
+      skip.remove()
+      response.className='answer skipped'
+      response.textContent='Skipped. You can practise this question later.'
+      finish(id)
+    })
+    skip.className='skip'
+    skip.setAttribute('aria-label','Skip question '+(id+1))
+    box.append(response)
+    q.append(box)
+  }
+  const tips={
+    0:'Select A and count only the lines that touch it.',
+    1:'Start with one building. Each link adds one new building. How many are left to add?',
+    3:'Look at F and G. How many of those two buildings belong to the tree containing A and C?',
+    4:'Each entry cost pays for one selected link. Which links are included in the final sum?',
+    5:'Look at the highlighted skip step. Would this offer connect a new building?'
+  }
+  ask('1 / 2 · Choose one',question,answers,correct,why,tips[stage])
+  ask('2 / 2 · True or false',claim,['True','False'],truth?0:1,explanation,hint)
 }
 const total=()=>[...chosen].reduce((sum,i)=>sum+roads[i][2],0)
+function exploreVertex(selected){
+  const map=$('map')
+  const vertices=map.querySelectorAll('button:not(.cost)')
+  const lines=map.querySelectorAll('line')
+  const costs=map.querySelectorAll('.cost')
+  const routes=$('legend').querySelectorAll('b')
+  const neighbours=new Set()
+  if(vertices[selected]?.classList.contains('selected'))selected=null
+  roads.forEach(([a,b],i)=>{
+    const linked=a===selected || b===selected
+    if(linked)neighbours.add(a===selected?b:a)
+    for(const el of [lines[i],costs[i],routes[i]])el?.classList.toggle('linked',linked)
+  })
+  vertices.forEach((v,i)=>{
+    v.classList.toggle('selected',i===selected)
+    v.classList.toggle('neighbour',neighbours.has(i))
+    v.setAttribute('aria-pressed',i===selected)
+  })
+  const names=[...neighbours].sort().map(nameOf)
+  $('explore').textContent=selected===null
+    ? 'Select a vertex to see its direct neighbours and the links to them.'
+    : nameOf(selected)+' has '+names.length+' direct neighbour'+(names.length===1?'':'s')+' — '+names.join(', ')+'. Select '+nameOf(selected)+' again to clear.'
+}
+// A link is on a cycle if its endpoints still connect without that link.
+function cycleLinks(){
+  const adj=points.map(()=>[])
+  for(const i of chosen){
+    const [a,b]=roads[i]
+    adj[a].push([b,i])
+    adj[b].push([a,i])
+  }
+  const result=new Set()
+  for(const skip of chosen){
+    const [from,to]=roads[skip]
+    const seen=new Set([from])
+    const stack=[from]
+    while(stack.length){
+      for(const [v,id] of adj[stack.pop()]){
+        if(id===skip || seen.has(v))continue
+        seen.add(v)
+        stack.push(v)
+      }
+    }
+    if(seen.has(to))result.add(skip)
+  }
+  return result
+}
+const buildings=['Library','Café','Lab','Hall','Gym','Arts','Dorm']
+function buildingIcon(i){
+  const facades=[
+    '<path fill="#f8b765" d="M3 16 24 4l21 12Z"/><path d="M8 39V20m10 19V20m12 19V20m10 19V20M4 42h40" stroke-width="5"/>',
+    '<path fill="#ffe6c7" d="M7 15h34v27H7z"/><path fill="#ff997f" d="M3 20 9 8h30l6 12q-4 7-10 1-5 6-11 0-6 6-11 0-6 6-10-1Z"/><path d="M14 42V28h8v14m5-14h9v7h-9z"/>',
+    '<path fill="#a1e4db" d="M6 42V15h28V6h7v36Z"/><path d="M12 22h5m6 0h5M12 29h5m6 0h5M17 42v-7h8v7"/>',
+    '<path fill="#ffda96" d="M5 42V23h38v19ZM15 23V12l9-9 9 9v11Z"/><circle cx="24" cy="16" r="4" fill="white"/><path d="M18 42V32q6-9 12 0v10M10 30v5m28 0v-5"/>',
+    '<path fill="#a6d5ff" d="M4 42V21Q24-7 44 21v21Z"/><path d="M4 22h40M15 42V29h18v13m-9 0V29"/>',
+    '<path fill="#ffb4bf" d="M5 42V17L18 7v10L31 7v10L43 7v35Z"/><path d="M12 25h5m5 0h5m5 0h5M18 42V32h12v10"/>',
+    '<path fill="#bdb5ff" d="M9 5h30v37H9z"/><path d="M15 13h4m10 0h4m-18 8h4m10 0h4m-18 8h4m10 0h4M20 42v-7h8v7"/>'
+  ]
+  return '<svg aria-hidden="true" viewBox="0 0 48 48" stroke="#303663" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" fill="white">'+facades[i]+'</svg>'
+}
+function campusSwitch(){
+  const map=$('map')
+  const toggle=button($('bar'),'Show as graph',()=>{
+    const campus=map.classList.toggle('campus')
+    toggle.textContent=campus?'Show as graph':'Show buildings'
+    $('bar').querySelector('b').textContent=campus?'Campus map':'Campus graph'
+    $('mapping').textContent=campus?'Each line is a possible cable route. Try switching to the graph.':'Each building became a vertex. The same routes are now edges.'
+  })
+  toggle.id='viewSwitch'
+  toggle.setAttribute('aria-controls','map')
+}
 function draw(){
+  const cycles=stage===2 ? cycleLinks() : new Set()
+  $('cycleWarning').textContent=cycles.size
+    ? 'A spanning tree has only one path between any two vertices. Remove a red link to break the cycle.'
+    : ''
   quiz()
   const s=stage>=4?frames[step]:stage===3?frames[1]:null
   const map=$('map')
   const lines=[]
   const occupied=points.map(([x,y])=>[x,y+10])
   map.replaceChildren()
+  map.classList.toggle('campus',stage===0)
+  $('mapping').textContent=stage===0?'Each line is a possible cable route. Try switching to the graph.':''
   function place(x,y,text,action){
     const b=button(map,text,action,!action)
     b.style.left=x/6+'%'
@@ -114,8 +351,9 @@ function draw(){
     const [x,y]=points[a], [X,Y]=points[b]
     const tree=stage===2?chosen.has(i):s && (s.parent[b]===a && s.inside.has(b)||s.parent[a]===b && s.inside.has(a))
     const candidate=s && s.inside.has(a)!==s.inside.has(b)
+    const cycle=cycles.has(i)?' cycle':''
     const latest=tree && !s?.stale && (s?.u===a || s?.u===b)
-    lines.push(`<line x1="${x}" y1="${y}" x2="${X}" y2="${Y}" class="${tree?'tree':candidate?'candidate':''}${latest?' latest':''}"/>`)
+    lines.push(`<line x1="${x}" y1="${y}" x2="${X}" y2="${Y}" class="${cycle} ${tree?'tree':candidate?'candidate':''}${latest?' latest':''}"/>`)
     if(stage){
       // Keep labels on their link, away from vertices and other costs.
       const clearance=t=>Math.min(...occupied.map(([px,py])=>
@@ -129,26 +367,51 @@ function draw(){
         draw()
         map.querySelectorAll('.cost')[i].focus()
       }:null)
-      label.className='cost'+(tree?' joined':'')
-      label.setAttribute('aria-label',pair(roads[i])+' cost '+w)
+      label.className='cost'+cycle+(tree?' joined':'')
+      label.setAttribute('aria-label',pair(roads[i])+' cost '+w+(cycle?', on a cycle':''))
       if(stage===2)label.setAttribute('aria-pressed',tree)
     }
   })
   map.insertAdjacentHTML('afterbegin','<svg preserveAspectRatio="none" viewBox="0 0 600 360" aria-hidden="true">'+lines.join('')+'</svg>')
   points.forEach(([x,y],i)=>{
-    const b=place(x,y,nameOf(i),manual && step<frames.length-1?()=>pick(i,s):null)
+    const b=place(x,y,nameOf(i),manual ? (step<frames.length-1?()=>pick(i,s):null) : ()=>exploreVertex(i))
     if(s?.inside.has(i)){b.className='joined';b.setAttribute('aria-description','Already in the tree')}
     if(stage>=4)b.innerHTML+='<span>key '+(s.key[i]===Infinity?'∞':s.key[i])+'</span>'
-    if(!stage)b.innerHTML+='<span>'+['Library','Café','Lab','Hall','Gym','Arts','Dorm'][i]+'</span>'
+    if(!stage){
+      b.classList.add('building')
+      b.setAttribute('aria-label',nameOf(i)+' · '+buildings[i])
+      b.innerHTML=buildingIcon(i)+'<b>'+nameOf(i)+'</b><span>'+nameOf(i)+' · '+buildings[i]+'</span>'
+    }
   })
   $('bar').innerHTML='<b>'+(roads===campusRoads?'Campus map':'My graph')+'</b><small>'+(stage===2?chosen.size+' links · Cost '+total():s?'Cost '+s.weight:'7 buildings')+'</small>'
-  $('legend').textContent=s?'━━ Tree   ·   ┄┄ Candidate   ·   Thin grey = other routes':stage===2?'Select a cost to toggle a route. Solid green links are yours.':'Routes: '+roads.map(pair).join(', ')
+  if(!stage){
+    $('bar').querySelector('small').remove()
+    campusSwitch()
+  }
+  $('legend').replaceChildren()
+  if(s){
+    for(const label of ['Tree','Candidate','Other links']){
+      const item=document.createElement('span')
+      item.textContent=label
+      $('legend').append(item)
+    }
+  }else if(stage===2)$('legend').textContent='Select a cost to add or remove a link.'
+  else{
+    $('legend').textContent='Routes'
+    roads.forEach(edge=>{
+      const chip=document.createElement('b')
+      chip.textContent=pair(edge)
+      $('legend').append(chip)
+    })
+  }
   if(roads!==campusRoads){
     const list=document.createElement('details')
     list.innerHTML='<summary>All links and costs</summary>'+roads.map(e=>pair(e)+' ('+e[2]+')').join(', ')
     $('legend').append(list)
   }
   for(const id of ['controls','note','details'])$(id).replaceChildren()
+  $('explore').hidden=manual
+  if(!manual)exploreVertex(null)
   if(stage>=4)walk(s)
 }
 function pick(i,s){
@@ -273,3 +536,13 @@ function buildEditor(){
 
 
 
+
+// Keep keyboard navigation in the same order as the narrow layout.
+const compact=matchMedia('(max-width: 900px)')
+function positionQuiz(){
+  const checkPanel=document.querySelector('.check')
+  if(compact.matches)document.querySelector('.board').after(checkPanel)
+  else document.querySelector('.learn').append(checkPanel)
+}
+compact.addEventListener('change',positionQuiz)
+positionQuiz()
